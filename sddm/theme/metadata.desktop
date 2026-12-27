@@ -1,0 +1,16 @@
+[SddmGreeterTheme]
+Name=Pixelated Heaven
+Description=Calm frosted-glass login theme for the pixaven desktop
+Author=pixaven
+Copyright=(c) pixaven contributors
+License=MIT
+Type=sddm-theme
+Version=1.0
+Website=
+Screenshot=background.png
+MainScript=Main.qml
+ConfigFile=theme.conf
+TranslationsDirectory=
+Theme-Id=pixaven
+Theme-API=2.0
+QtVersion=6

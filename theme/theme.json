@@ -1,0 +1,58 @@
+{
+  "name": "Pixelated Heaven",
+  "shell": "pixaven",
+  "tagline": "a calm, frosted-glass desktop for everyone",
+  "font": "Inter",
+  "mono": "JetBrains Mono",
+  "os": {
+    "name": "Arch Linux",
+    "logo": "arch"
+  },
+  "palette": {
+    "crust": "#0d0f15",
+    "mantle": "#13161f",
+    "base": "#191d28",
+    "surface0": "#212635",
+    "surface1": "#2a3044",
+    "surface2": "#39415a",
+    "overlay": "#737d9c",
+    "subtext": "#aab3c9",
+    "text": "#f0f2f8",
+    "accent": "#7aa7f7",
+    "accent2": "#e79ac2",
+    "sky": "#7ec4f2",
+    "teal": "#6cd3c1",
+    "green": "#8ed69b",
+    "yellow": "#f0cb80",
+    "peach": "#f0b38d",
+    "red": "#ee8d8d",
+    "pink": "#efb6d8"
+  },
+  "hypr": {
+    "gaps_in": 8,
+    "gaps_out": 16,
+    "border_size": 2,
+    "rounding": 12,
+    "rounding_power": 2,
+    "active_opacity": 1.0,
+    "inactive_opacity": 0.96,
+    "shadow": { "range": 22, "render_power": 3, "offset_x": 0, "offset_y": 5, "alpha": 0.45, "alpha_inactive": 0.22 },
+    "blur": {
+      "enabled": true,
+      "variant": "kawase",
+      "size": 6,
+      "passes": 3,
+      "vibrancy": 0.25,
+      "vibrancy_darkness": 0.2,
+      "noise": 0.02,
+      "contrast": 0.95,
+      "brightness": 1.0,
+      "popups": true
+    }
+  },
+  "bar": { "height": 38, "radius": 12, "margin": 8, "gap": 6, "opacity": 0.72, "font_size": 14, "icon_size": 14, "border": 1 },
+  "dock": { "icon": 44, "radius": 18, "opacity": 0.62, "margin": 10 },
+  "terminal": { "font_size": 11.5, "opacity": 0.86, "padding": 16, "blur": 28 },
+  "launcher": { "width": 820, "height": 560, "opacity": 0.86, "radius": 18, "sidebar": 240 },
+  "notify": { "width": 360, "opacity": 0.86, "radius": 14 }
+}

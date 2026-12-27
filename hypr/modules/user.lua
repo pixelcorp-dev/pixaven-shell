@@ -1,0 +1,10 @@
+-- Your personal overrides. The pixaven Settings app (SUPER + I) writes this
+-- file. hyprland.lua loads it last, so anything here wins over the defaults in
+-- the other modules in this folder.
+--
+-- You can also edit it by hand. Examples:
+--   hl.config({ general = { gaps_in = 10 } })
+--   hl.monitor({ output = "DP-1", mode = "2560x1440@165", position = "0x0", scale = 1.25 })
+--   hl.bind("SUPER + SPACE", hl.dsp.exec_cmd("~/.config/hypr/scripts/launcher.sh"))
+--
+-- Settings > About > "Reset all overrides" clears this file again.

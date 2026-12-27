@@ -1,0 +1,18 @@
+// Pixelated Heaven · rofi config (fallback launcher).
+// SUPER + R runs ~/.config/hypr/scripts/launcher.sh, which opens the pixaven
+// launcher (GTK). When rofi is used instead, it passes the live sidebar theme
+// (-theme). Running `rofi -show drun` by hand uses theme.rasi.
+configuration {
+    modi: "drun,run";
+    show-icons: true;
+    drun-display-format: "{name}";
+    terminal: "kitty";
+    font: "Inter 12";
+    matching: "fuzzy";
+    sort: true;
+    case-sensitive: false;
+    cycle: true;
+    scroll-method: 1;
+}
+
+@theme "~/.config/rofi/theme.rasi"

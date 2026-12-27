@@ -1,0 +1,129 @@
+# Pixelated Heaven · starship prompt (calm, no clutter, no rainbow).
+# Docs: https://starship.rs/config/
+# Installed to ~/.config/starship.toml by install.sh (stow package: starship).
+# Colors match theme/theme.json: accent #7aa7f7, sky #7ec4f2, violet #a48cf4,
+# rose #efb6d8, green #8ed69b, amber #f0cb80, red #ee8d8d.
+
+format = """
+[╭─](bold #39415a)$os$username$hostname$directory$git_branch$git_status$git_metrics$languages
+[╰─](bold #39415a)$sudo$character"""
+
+add_newline = true
+command_timeout = 800
+
+[os]
+disabled = true
+
+[username]
+style_user = "bold #7ec4f2"
+style_root = "bold #ee8d8d"
+format = "[$user]($style) "
+show_always = false
+
+[hostname]
+ssh_only = true
+format = "[@$hostname]($style) "
+style = "bold #7ec4f2"
+
+[directory]
+style = "bold #7aa7f7"
+format = "[$path]($style)[$read_only]($read_only_style) "
+truncation_length = 3
+truncation_symbol = "…/"
+truncate_to_repo = true
+read_only = " 󰌾"
+read_only_style = "#ee8d8d"
+home_symbol = "~"
+
+[git_branch]
+format = "[ $branch]($style) "
+style = "bold #a48cf4"
+symbol = "󰊢 "
+
+[git_status]
+format = "([$all_status$ahead_behind]($style) )"
+style = "bold #efb6d8"
+conflicted = "󰯈 "
+ahead = "⇡${count} "
+behind = "⇣${count} "
+diverged = "⇕⇡${ahead_count}⇣${behind_count} "
+untracked = "?${count} "
+modified = "!${count} "
+staged = "+${count} "
+deleted = "✘${count} "
+renamed = "»${count} "
+stashed = "⚑${count} "
+
+[git_metrics]
+disabled = false
+format = "([+$added]($added_style) )([-$deleted]($deleted_style) )"
+added_style = "bold #8ed69b"
+deleted_style = "bold #ee8d8d"
+ignore_submodules = true
+
+[status]
+disabled = false
+style = "bold #ee8d8d"
+symbol = "✖ "
+format = "[$symbol$status]($style) "
+map_symbol = true
+pipestatus_format = "[$pipestatus]($style) "
+
+[cmd_duration]
+min_time = 2000
+format = "[ $duration]($style) "
+style = "bold #f0cb80"
+
+[sudo]
+disabled = false
+style = "bold #f0cb80"
+symbol = "󰌾 "
+format = "[$symbol]($style)"
+
+[character]
+success_symbol = "[❯](bold #7aa7f7)"
+error_symbol = "[❯](bold #ee8d8d)"
+vimcmd_symbol = "[❮](bold #8ed69b)"
+vimcmd_replace_one_symbol = "[❮](bold #f0cb80)"
+vimcmd_replace_symbol = "[❮](bold #f0cb80)"
+vimcmd_visual_symbol = "[❮](bold #f0cb80)"
+disabled = false
+
+[languages]
+# shown only inside a project of that language
+[python]
+format = "[$symbol$pyenv_prefix$version]($style) "
+symbol = " "
+style = "bold #f0cb80"
+version_format = "v${raw}"
+disabled = false
+
+[nodejs]
+format = "[$symbol$version]($style) "
+symbol = "󰎙 "
+style = "bold #8ed69b"
+disabled = false
+
+[rust]
+format = "[$symbol$version]($style) "
+symbol = " "
+style = "bold #f0b38d"
+disabled = false
+
+[golang]
+format = "[$symbol$version]($style) "
+symbol = " "
+style = "bold #7ec4f2"
+disabled = false
+
+[c]
+format = "[$symbol$version]($style) "
+symbol = " "
+style = "bold #7aa7f7"
+disabled = false
+
+[package]
+disabled = true
+
+[time]
+disabled = true

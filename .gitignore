@@ -1,0 +1,8 @@
+# python caches
+__pycache__/
+*.pyc
+
+# editor and OS noise
+*.swp
+*~
+.DS_Store

@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=pixaven Launcher
+Comment=Open apps with search, icons and dock pinning
+Exec=/bin/sh -c 'exec "$HOME/.config/hypr/scripts/launcher.sh"'
+Icon=pixaven
+Terminal=false
+Categories=Utility;System;
+Keywords=launcher;apps;search;run;rofi;start;
+StartupNotify=true
+StartupWMClass=pixaven-launcher

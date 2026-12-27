@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Pixelated Heaven · pixaven · live preview</title>
+    <link rel="preload" href="/fonts/Inter-400.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/Inter-600.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/JetBrainsMono-Regular.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top">
+    <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+            <img src="/logo.svg" alt="">
+        </span>
+        <div>
+            <h1 id="themeName">Pixelated Heaven</h1>
+            <p id="themeTagline">pixaven shell · Hyprland 0.57+ · Lua dotfiles · live preview</p>
+        </div>
+    </div>
+    <div class="live" id="live">
+        <span class="dot" aria-hidden="true"></span>
+        <span class="live-label">LIVE</span>
+        <span class="live-file" id="liveFile">waiting for changes…</span>
+    </div>
+</header>
+
+<section class="controls">
+    <div class="tabs" role="tablist" aria-label="Preview screen">
+        <button type="button" data-screen="desktop" class="on" role="tab" aria-selected="true">Desktop</button>
+        <button type="button" data-screen="launcher" role="tab" aria-selected="false">Launcher</button>
+        <button type="button" data-screen="lock" role="tab" aria-selected="false">Lock screen</button>
+    </div>
+    <div class="chips" id="chips"></div>
+</section>
+
+<main class="stage-wrap">
+    <div class="screen" id="screen" data-screen="desktop">
+        <div class="canvas" id="canvas">
+            <img class="wallpaper" id="wallpaper" src="/wallpapers/pixaven.png" alt="">
+
+            <!-- waybar -->
+            <div class="bar" id="bar">
+                <div class="bar-side left" id="barLeft"></div>
+                <div class="bar-side center" id="barCenter"></div>
+                <div class="bar-side right" id="barRight"></div>
+            </div>
+
+            <!-- desktop windows -->
+            <div class="desktop" id="desktop">
+                <article class="win terminal active" aria-label="kitty terminal">
+                    <div class="win-bar">
+                        <span class="lights"><i class="l red"></i><i class="l yellow"></i><i class="l green"></i></span>
+                        <span class="win-name">kitty — ~</span>
+                        <span class="win-tag">fish · starship</span>
+                    </div>
+                    <div class="win-body term-body">
+                        <div class="ff">
+<pre class="ff-art" aria-hidden="true">            ▄
+       ▀   ▀█     ▄▄
+              ▀    ██
+    █              ██
+   ▀█▀  ▄▄▄▄▄▄▄▄   ██
+    ▀   █      █  ▄██▀
+      ▀ █▀▀▀   █ ▀▀▀▄
+        █▄     █    █▀
+   ▀    █▄▀    █
+    ▄   █  █▀  █  ▄  ▄
+  ▄███▄▄▀██████▀▄███▄
+ █████████████████████▄
+███████████████████████</pre>
+                            <div class="ff-info">
+                                <div class="ff-user">user<span>@</span>pixaven</div>
+                                <div class="ff-rule"></div>
+                                <div class="ff-row"><b>os</b><span>Arch Linux · Hyprland 0.57 · Lua</span></div>
+                                <div class="ff-row"><b>wm</b><span>Hyprland · dwindle · frosted blur</span></div>
+                                <div class="ff-row"><b>bar</b><span>Waybar · dock · nwg-dock-hyprland</span></div>
+                                <div class="ff-row"><b>term</b><span id="ffTerm">kitty</span></div>
+                                <div class="ff-row"><b>shell</b><span>fish · starship</span></div>
+                                <div class="ff-row"><b>theme</b><span id="ffTheme">Pixelated Heaven</span></div>
+                                <div class="ff-row"><b>dots</b><span>~/dotfiles · stow</span></div>
+                                <div class="ff-swatches" id="ffSwatches"></div>
+                            </div>
+                        </div>
+                        <div class="ff-prompt">
+                            <div><span class="p1">╭─</span> <span class="p2">~/dotfiles</span></div>
+                            <div><span class="p1">╰─❯</span> <span class="p3">fastfetch</span></div>
+                            <div><span class="p1">╰─❯</span> <span class="cur" aria-hidden="true"></span></div>
+                        </div>
+                    </div>
+                </article>
+
+                <article class="win files" aria-label="File manager">
+                    <div class="win-bar">
+                        <span class="lights dim"><i class="l red"></i><i class="l yellow"></i><i class="l green"></i></span>
+                        <span class="win-name">Files — dotfiles</span>
+                        <span class="win-tag">~/dotfiles</span>
+                    </div>
+                    <div class="win-body files-body" id="repoList">
+                        <button type="button" class="file-row on"><span class="fi" data-i="folder"></span><span class="fn">hypr/</span><span class="ft">lua</span></button>
+                        <button type="button" class="file-row"><span class="fi" data-i="folder"></span><span class="fn">waybar/</span><span class="ft">css</span></button>
+                        <button type="button" class="file-row"><span class="fi" data-i="folder"></span><span class="fn">nwg-dock-hyprland/</span><span class="ft">css</span></button>
+                        <button type="button" class="file-row"><span class="fi" data-i="folder"></span><span class="fn">pixaven/</span><span class="ft">py</span></button>
+                        <button type="button" class="file-row"><span class="fi" data-i="folder"></span><span class="fn">kitty/</span><span class="ft">conf</span></button>
+                        <button type="button" class="file-row"><span class="fi" data-i="folder"></span><span class="fn">rofi/</span><span class="ft">rasi</span></button>
+                        <button type="button" class="file-row"><span class="fi" data-i="folder"></span><span class="fn">sddm/</span><span class="ft">qml</span></button>
+                        <button type="button" class="file-row"><span class="fi" data-i="folder"></span><span class="fn">starship/</span><span class="ft">toml</span></button>
+                    </div>
+                </article>
+
+                <!-- swaync toasts -->
+                <div class="toasts" aria-label="Notifications">
+                    <div class="toast">
+                        <div class="toast-head"><span>swaync</span><span class="toast-time">now</span><span class="toast-x">×</span></div>
+                        <div class="toast-title">Screenshot saved</div>
+                        <div class="toast-body">Pixaven_2026-12-27_14-32.png · copied to clipboard</div>
+                    </div>
+                    <div class="toast">
+                        <div class="toast-head"><span>theme/apply.mjs</span><span class="toast-time">now</span><span class="toast-x">×</span></div>
+                        <div class="toast-title">pixaven theme compiled</div>
+                        <div class="toast-body" id="toastBody">8 fragments rebuilt from theme/theme.json</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- dock -->
+            <nav class="dock" id="dock" aria-label="Dock"></nav>
+
+            <!-- pixaven launcher: sidebar + search + one app column -->
+            <div class="launcher" id="launcher">
+                <div class="rofi" role="dialog" aria-label="pixaven launcher">
+                    <aside class="rofi-side">
+                        <img class="side-logo" id="sideLogo" src="/logo.svg" alt="">
+                        <div class="side-os" id="sideOs">Arch Linux</div>
+                        <div class="side-shell" id="sideShell">pixaven shell</div>
+                        <div class="side-sep"></div>
+                        <dl class="side-facts">
+                            <dt>user</dt><dd id="sideUser">user</dd>
+                            <dt>host</dt><dd id="sideHost">pixaven</dd>
+                            <dt>theme</dt><dd id="sideTheme">Pixelated Heaven</dd>
+                            <dt>hypr</dt><dd>0.57 · lua</dd>
+                        </dl>
+                        <div class="side-sep"></div>
+                        <div class="side-clock" id="sideClock">--:--</div>
+                        <div class="side-date" id="sideDate">—</div>
+                        <div class="side-uptime" id="sideUptime">up 0m</div>
+                        <div class="side-swatches" id="sideSwatches"></div>
+                        <div class="side-tip">Right-click an app to pin it on the dock</div>
+                    </aside>
+                    <section class="rofi-main">
+                        <div class="rofi-input">
+                            <span class="rofi-prompt">❯</span>
+                            <span class="rofi-ph">Search apps…</span>
+                        </div>
+                        <div class="rofi-list" id="rofiList" role="listbox" aria-label="Applications"></div>
+                        <div class="rofi-foot"><span>↑↓ move</span><span>↵ open</span><span>esc close</span><span>right-click pin</span><span class="rofi-count" id="rofiCount"></span></div>
+                    </section>
+                    <!-- right-click menu demo -->
+                    <div class="ctx" aria-hidden="true">
+                        <div class="ctx-item">Open</div>
+                        <div class="ctx-item on">Pin to dock</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- hyprlock -->
+            <div class="lock" id="lock">
+                <img class="lock-wallpaper" id="lockWallpaper" src="/wallpapers/pixaven.png" alt="">
+                <div class="lock-content">
+                    <div class="lock-brand">PIXELATED HEAVEN</div>
+                    <div class="lock-clock" id="lockClock">--:--</div>
+                    <div class="lock-date" id="lockDate">—</div>
+                    <div class="lock-input">
+                        <span class="lock-dots">••••••••</span>
+                        <span class="lock-ph">Enter password</span>
+                    </div>
+                    <div class="lock-hint">pixaven shell · SUPER + L locks · SUPER + R opens the launcher</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <p class="caption" id="caption">A browser render of the dotfiles in this repo. It reloads by itself when a config file changes.</p>
+</main>
+
+<footer class="foot">
+    <span>reads <code>theme/theme.json</code> + <code>waybar/config.jsonc</code> · watches <code>hypr/ waybar/ kitty/ rofi/ swaync/ theme/</code></span>
+    <span>real session: Hyprland 0.57+ on your machine · <code>bash install.sh</code></span>
+</footer>
+
+<script src="/icons.js"></script>
+<script src="/app.js"></script>
+</body>
+</html>
