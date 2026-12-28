@@ -156,15 +156,26 @@ window.quick-window {
     color: rgba(240, 242, 248, 0.45);
 }
 
-.popover {
+popover {
+    background: #13161f;
     background-color: #13161f;
     color: #f0f2f8;
-    border: 1px solid rgba(240, 242, 248, 0.14);
+    border: none;
     border-radius: 12px;
+    padding: 0;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+
+popover > contents,
+popover contents {
+    background: #13161f;
+    background-color: #13161f;
+    color: #f0f2f8;
+    border-radius: 11px;
     padding: 6px;
 }
 
-.popover button {
+popover button {
     background-color: transparent;
     color: #f0f2f8;
     padding: 7px 12px;
@@ -174,8 +185,16 @@ window.quick-window {
     box-shadow: none;
 }
 
-.popover button:hover {
+popover button:hover {
     background-color: rgba(240, 242, 248, 0.12);
+}
+
+.popover-content,
+popover .popover-content {
+    background-color: #13161f;
+    color: #f0f2f8;
+    border-radius: 11px;
+    padding: 6px;
 }
 
 /* ------------------------------------------------------------ settings */

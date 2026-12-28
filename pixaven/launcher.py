@@ -423,7 +423,47 @@ class LauncherWindow(Gtk.Window):
         pop = Gtk.Popover()
         pop.add_css_class("popover")
         pop.set_has_arrow(True)
+        # Force dark styling on the popover even if the display-level
+        # provider does not reach this surface: GTK4 popovers render their
+        # background on a child "contents" node, so style it directly.
+        _pop_css = b"""
+        popover, popover > contents, popover contents {
+            background: #13161f;
+            background-color: #13161f;
+            color: #f0f2f8;
+            border: none;
+            border-radius: 12px;
+            padding: 0;
+        }
+        .popover-content {
+            background: #13161f;
+            background-color: #13161f;
+            color: #f0f2f8;
+            border: 1px solid rgba(240, 242, 248, 0.14);
+            border-radius: 11px;
+            padding: 6px;
+        }
+        popover button {
+            background-color: transparent;
+            color: #f0f2f8;
+            padding: 7px 12px;
+            border-radius: 8px;
+            border: none;
+            font-size: 13px;
+            box-shadow: none;
+        }
+        popover button:hover {
+            background-color: rgba(240, 242, 248, 0.12);
+        }
+        """
+        _provider = Gtk.CssProvider()
+        try:
+            _provider.load_from_data(_pop_css)
+            pop.get_style_context().add_provider(_provider, Gtk.STYLE_PROVIDER_PRIORITY_USER)
+        except GLib.Error:
+            pass
         menu = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        menu.add_css_class("popover-content")
 
         open_btn = Gtk.Button(label="Open")
         open_btn.set_has_frame(False)
