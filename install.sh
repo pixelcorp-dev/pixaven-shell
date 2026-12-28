@@ -285,29 +285,92 @@ COPY_TARGET="$HOME/.local/share/applications"
 PACKAGES=(hypr waybar kitty rofi swaync nwg-dock-hyprland pixaven starship fish fastfetch)
 STAMP="$(date +%Y%m%d-%H%M%S)"
 
+BACKUP="$CFG/.pixaven-backup-$STAMP"
+backup_path() {  # keep the path relative to ~/.config inside the backup folder
+    local rel="${1#"$CFG"/}" dst="$BACKUP/${1#"$CFG"/}" n=2
+    # Never move a file that lives in this repo (for example through a folder link).
+    case "$(readlink -f "$1" 2>/dev/null || true)" in
+        "$REPO"/*) return 0 ;;
+    esac
+    while [ -e "$dst" ] || [ -L "$dst" ]; do
+        dst="$BACKUP/${1#"$CFG"/}-$n"
+        n=$((n + 1))
+    done
+    mkdir -p "$(dirname "$dst")"
+    mv "$1" "$dst"
+    warn "Moved ~/.config/$rel to ~/.config/.pixaven-backup-$STAMP/${dst#"$BACKUP"/}"
+}
+stow_target() {  # folder under ~/.config that receives the files of one package
+    case "$1" in
+        starship) printf '%s\n' "$CFG" ;;        # ~/.config/starship.toml
+        *)        printf '%s\n' "$CFG/$1" ;;
+    esac
+}
+own_link_in() {  # true when the folder already holds links into this repo
+    local l
+    while IFS= read -r -d '' l; do
+        case "$(readlink -f "$l" 2>/dev/null || true)" in
+            "$REPO"/*) return 0 ;;
+        esac
+    done < <(find "$1" -maxdepth 4 -type l -print0 2>/dev/null)
+    return 1
+}
+
 if [ "$DRY" = 1 ]; then
-    say "  [dry-run] stow --dir=$REPO --target=$CFG --restow ${PACKAGES[*]}"
+    say "  [dry-run] stow --dir=$REPO --target=$CFG/<package> <package>  for: ${PACKAGES[*]}"
 else
     mkdir -p "$CFG" "$COPY_TARGET"
-    # Back up existing configs that are not ours yet, so stow never fails.
+    command -v stow >/dev/null 2>&1 \
+        || die "stow is not installed. Run: sudo pacman -S stow   then: bash install.sh --skip-packages"
+
+    # 1. Old folders or links that are not ours: move them out of the way.
     for pkg in "${PACKAGES[@]}"; do
-        target="$CFG/$pkg"
-        if [ -e "$target" ] && [ ! -L "$target" ]; then
-            mv "$target" "$CFG/$pkg.bak-$STAMP"
-            warn "Your old ~/.config/$pkg was moved to ~/.config/$pkg.bak-$STAMP"
+        tdir="$(stow_target "$pkg")"
+        [ "$tdir" = "$CFG" ] && continue
+        if [ -L "$tdir" ]; then
+            # A link that points into this repo is ours (a rerun). Any other link is old.
+            case "$(readlink -f "$tdir" 2>/dev/null || true)" in
+                "$REPO"/*) ;;
+                *) backup_path "$tdir" ;;
+            esac
+        elif [ -d "$tdir" ] && ! own_link_in "$tdir"; then
+            backup_path "$tdir"
         fi
     done
-    if [ -e "$CFG/starship.toml" ] && [ ! -L "$CFG/starship.toml" ]; then
-        mv "$CFG/starship.toml" "$CFG/starship.toml.bak-$STAMP"
-        warn "Your old starship.toml was moved to ~/.config/starship.toml.bak-$STAMP"
-    fi
-    if [ -e "$CFG/fish/config.fish" ] && [ ! -L "$CFG/fish/config.fish" ]; then
-        mv "$CFG/fish/config.fish" "$CFG/fish/config.fish.bak-$STAMP"
-        warn "Your old fish config was moved to ~/.config/fish/config.fish.bak-$STAMP"
-    fi
-    # Stow links repo/<pkg>/... to ~/.config/<pkg>/...
-    stow --dir="$REPO" --target="$CFG" --restow "${PACKAGES[@]}" \
-        || die "stow failed. Move the files it names out of the way and run: bash install.sh --skip-packages"
+
+    # 2. Single files (starship.toml, kitty.conf, ...) that are not links into this repo.
+    for pkg in "${PACKAGES[@]}"; do
+        tdir="$(stow_target "$pkg")"
+        mkdir -p "$tdir"
+        while IFS= read -r -d '' f; do
+            rel="${f#"$REPO/$pkg"/}"
+            target="$tdir/$rel"
+            want="$(readlink -f "$tdir")/$rel"
+            # Already a link into this repo (directly or through a linked folder): keep it.
+            case "$(readlink -f "$target" 2>/dev/null || true)" in
+                "$REPO"/*) continue ;;
+            esac
+            if [ ! -L "$target" ] && [ ! -e "$target" ]; then
+                continue
+            fi
+            # A file behind a folder link that is not ours belongs to another place: leave it.
+            if [ "$(readlink -f "$(dirname "$target")" 2>/dev/null || true)" != "$(dirname "$want")" ]; then
+                continue
+            fi
+            backup_path "$target"
+        done < <(find "$REPO/$pkg" -type f -print0)
+    done
+
+    # 3. One stow call per package: the package contents go into ~/.config/<pkg>/
+    #    (starship.toml goes directly into ~/.config). Stow merges folders, so
+    #    packages with equal file names (style.css, config.jsonc) never collide.
+    for pkg in "${PACKAGES[@]}"; do
+        tdir="$(stow_target "$pkg")"
+        if ! stow_out="$(stow --dir="$REPO" --target="$tdir" --restow "$pkg" 2>&1)"; then
+            printf '%s\n' "$stow_out" | sed 's/^/    /'
+            die "stow could not link package '$pkg' (paths above). Move those files out of ~/.config and run: bash install.sh --skip-packages"
+        fi
+    done
     ok "Linked: ${PACKAGES[*]}"
     chmod +x "$REPO"/hypr/scripts/*.sh "$REPO"/pixaven/launcher.py "$REPO"/pixaven/settings.py 2>/dev/null || true
     # remember where the repo lives (Settings needs it to recompile colors)

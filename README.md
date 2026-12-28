@@ -44,8 +44,8 @@ The installer asks for your password once (sudo), then it:
 5. installs the **pixaven SDDM login theme** and makes it the login screen,
 6. builds the theme colors and the wallpaper,
 7. installs the **Inter** font (UI) next to JetBrainsMono Nerd Font (icons),
-8. links the dotfiles into `~/.config` with Stow (old configs are backed up as
-   `*.bak-<date>`),
+8. links the dotfiles into `~/.config` with Stow, one package per folder (old
+   configs move to `~/.config/.pixaven-backup-<date>`),
 9. adds the **starship** prompt to bash and fish,
 10. asks you to **reboot**.
 
@@ -250,7 +250,8 @@ install.sh            one-command installer
 ```
 
 Stow packages: `hypr waybar kitty rofi swaync nwg-dock-hyprland pixaven
-starship fish fastfetch` → `~/.config`.
+starship fish fastfetch`. Each package is stowed into its own folder under
+`~/.config` (`starship.toml` goes directly into `~/.config`).
 
 ## Logo, banner and fastfetch
 
