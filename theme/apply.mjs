@@ -240,22 +240,20 @@ template("swaync/style.css.tpl", "swaync/style.css");
 template("swaync/config.json.tpl", "swaync/config.json");
 
 // ---------------------------------------------------------------- fastfetch
-// Generated from the same pixel grid as the SVG logo, in true aspect ratio.
+// Uses the pixaven logo PNG directly via Kitty graphics protocol.
 out(
   "fastfetch/config.jsonc",
   `// ${BANNER}
-// Logo: the pixaven mark (terminal window, moon, stars, hills), drawn as
-// half-block ASCII from the same pixel grid as logos/pixaven-logo.svg
-// (see theme/logo.mjs -> fastfetchLines()). Installed to
-// ~/.config/fastfetch/config.jsonc by install.sh (stow package: fastfetch).
+// Logo: the pixaven mark displayed as an image via Kitty graphics protocol.
+// Image: pixaven-logo.png (stowed alongside this config).
+// Installed to ~/.config/fastfetch/ by install.sh (stow package: fastfetch).
 ${JSON.stringify(
   {
     $schema: "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
     logo: {
-      type: "data",
-      source: fastfetchLines().join("\n"),
-      padding: { top: 1, left: 2, right: 6 },
-      color: { 1: `#${hex6("accent")}` },
+      type: "kitty",
+      source: "pixaven-logo.png",
+      padding: { top: 1, left: 2, right: 2 },
     },
     display: {
       separator: "  ",
