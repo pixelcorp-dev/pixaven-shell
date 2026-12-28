@@ -55,6 +55,16 @@ hl.layer_rule({
 })
 
 -- ----------------------------------------------------------- window rules
+-- New windows open floating at a smaller size, not full screen.
+-- Use SUPER + V to tile a window again.
+hl.window_rule({
+    name = "float-new-windows",
+    match = { class = ".*" },
+    float = true,
+    size = "1000 700",
+    center = true,
+})
+
 -- Fix dragging issues with XWayland windows (from the Hyprland example).
 hl.window_rule({
     name = "fix-xwayland-drags",
@@ -113,20 +123,5 @@ hl.window_rule({
 })
 
 -- -------------------------------------------------------- workspace rules
--- "Smart gaps": no gaps and no borders when a workspace has only one window.
-hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
-hl.workspace_rule({ workspace = "f[1]", gaps_out = 0, gaps_in = 0 })
-
-hl.window_rule({
-    name = "no-gaps-wtv1",
-    match = { float = false, workspace = "w[tv1]" },
-    border_size = 0,
-    rounding = 0,
-})
-
-hl.window_rule({
-    name = "no-gaps-f1",
-    match = { float = false, workspace = "f[1]" },
-    border_size = 0,
-    rounding = 0,
-})
+-- Keep gaps and borders even when a workspace has only one window, so a
+-- single app does not look like it is in full screen.
