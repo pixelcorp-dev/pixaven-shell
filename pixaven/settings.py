@@ -148,6 +148,7 @@ class KeyCapture(Gtk.Window):
         box.set_valign(Gtk.Align.CENTER)
         title = Gtk.Label(label=f"Press the new keys for\n{action_label}")
         title.set_justify(Gtk.Justification.CENTER)
+        title.add_css_class("setting-title")
         box.append(title)
         self.preview = Gtk.Label(label="…")
         self.preview.add_css_class("key-capture")

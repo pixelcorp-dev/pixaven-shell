@@ -148,8 +148,10 @@ class QuickWindow(Gtk.Window):
             LayerShell.set_layer(self, LayerShell.Layer.OVERLAY)
             LayerShell.set_anchor(self, LayerShell.Edge.TOP, True)
             LayerShell.set_anchor(self, LayerShell.Edge.RIGHT, True)
-            # Take the keyboard so Esc, password entry and click-outside close work.
-            LayerShell.set_keyboard_mode(self, LayerShell.KeyboardMode.EXCLUSIVE)
+            # ON_DEMAND gives the keyboard only when the user clicks in the card.
+            # This lets the compositor move focus to another window on click,
+            # so the card closes when the user clicks elsewhere.
+            LayerShell.set_keyboard_mode(self, LayerShell.KeyboardMode.ON_DEMAND)
             theme = pv.read_theme()
             bar = theme.get("bar", {}) if isinstance(theme, dict) else {}
             top = int(bar.get("height", 38)) + 2 * int(bar.get("margin", 10)) + 4
@@ -267,7 +269,7 @@ class QuickWindow(Gtk.Window):
         row.append(switch)
         self.content.append(row)
 
-    def list_row(self, title: str, subtitle: str, active: bool, button_text: str, on_click, icon_name: str = "") -> None:
+    def list_row(self, title: str, subtitle: str, active: bool, button_text: str, on_click, icon_name: str = "", parent=None) -> None:
         row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
         row.add_css_class("quick-row")
         if active:
@@ -288,7 +290,8 @@ class QuickWindow(Gtk.Window):
             btn.set_valign(Gtk.Align.CENTER)
             btn.connect("clicked", lambda *_: on_click())
             row.append(btn)
-        self.content.append(row)
+        target = parent if parent is not None else self.content
+        target.append(row)
 
     def footer_button(self, text: str, on_click, icon_name: str = "") -> None:
         btn = Gtk.Button(label=text)
@@ -327,10 +330,6 @@ class QuickWindow(Gtk.Window):
             lambda on: self.bg(["nmcli", "radio", "wifi", "on" if on else "off"], timeout=8),
         )
 
-        if not wifi_on:
-            self.content.append(text_label("Turn on Wi-Fi to see nearby networks.", "quick-sub"))
-            return
-
         networks: list[tuple[str, int, str, bool]] = []
         seen: dict[str, int] = {}
         listing = pv.run(["nmcli", "-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "device", "wifi", "list"], timeout=8)
@@ -358,6 +357,14 @@ class QuickWindow(Gtk.Window):
         self.section("Nearby networks")
         if not networks:
             self.content.append(text_label("No networks found. Click ↻ to scan again.", "quick-sub"))
+        # Wrap the list in a scroll window so long lists fit on screen.
+        net_scroll = Gtk.ScrolledWindow()
+        net_scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        net_scroll.set_max_content_height(260)
+        net_scroll.set_propagate_natural_height(True)
+        net_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
+        net_scroll.set_child(net_box)
+        self.content.append(net_scroll)
         for ssid, sig, security, in_use in networks[:12]:
             secured = security not in ("", "--", None)
 
@@ -379,9 +386,11 @@ class QuickWindow(Gtk.Window):
                 "Disconnect" if in_use else "Connect",
                 click,
                 "network-wireless-signal-excellent-symbolic" if sig >= 70 else "network-wireless-signal-ok-symbolic",
+                parent=net_box,
             )
 
-        if self._pending is not None:
+        # If a password entry is pending, show it below the list.
+        if self._pending is not None and wifi_on:
             ssid, dev, _secured = self._pending
             box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
             box.add_css_class("quick-card")
@@ -406,6 +415,10 @@ class QuickWindow(Gtk.Window):
             box.append(buttons)
             self.content.append(box)
             entry.grab_focus()
+        elif self._pending is not None and not wifi_on:
+            # Show a brief message that we can't get password without wifi on,
+            # but keep the pending state so the user can turn wifi on later.
+            self.content.append(text_label("Turn on Wi-Fi to enter password.", "quick-sub"))
         else:
             self._password_entry = None
 
@@ -562,7 +575,17 @@ class QuickWindow(Gtk.Window):
         watts = ""
         if now:
             try:
-                watts = f"{abs(int(now)) / 1_000_000:.1f} W"
+                raw = abs(int(now))
+                # power_now is usually in micro-watts; fall back to milli or nano
+                # watts when the value is clearly in another unit.
+                if raw >= 1_000_000_000:
+                    watts = f"{raw / 1_000_000_000:.2f} W"
+                elif raw >= 1_000_000:
+                    watts = f"{raw / 1_000_000:.2f} W"
+                elif raw >= 1_000:
+                    watts = f"{raw / 1_000:.2f} W"
+                else:
+                    watts = f"{raw:.2f} W"
             except ValueError:
                 watts = ""
 
@@ -593,7 +616,15 @@ class QuickWindow(Gtk.Window):
         if full and design and design.isdigit() and int(design) > 0:
             self.info_row("Battery health", f"{int(int(full) / int(design) * 100)}%")
         if now and now.isdigit():
-            self.info_row("Charge power", f"{int(now) / 1_000_000:.2f} W")
+            raw = abs(int(now))
+            if raw >= 1_000_000_000:
+                self.info_row("Charge power", f"{raw / 1_000_000_000:.2f} W")
+            elif raw >= 1_000_000:
+                self.info_row("Charge power", f"{raw / 1_000_000:.2f} W")
+            elif raw >= 1_000:
+                self.info_row("Charge power", f"{raw / 1_000:.2f} W")
+            else:
+                self.info_row("Charge power", f"{raw:.2f} W")
 
         prof = pv.run(["powerprofilesctl", "get"], timeout=4)
         if prof is not None and prof.returncode == 0:

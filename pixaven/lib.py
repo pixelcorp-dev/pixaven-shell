@@ -194,7 +194,9 @@ def reload_waybar() -> None:
 def restart_dock() -> None:
     script = SCRIPTS / "dock.sh"
     if script.is_file():
-        spawn([str(script), "restart"])
+        # Use run() instead of spawn() so the restart completes before we return,
+        # and the new dock process is fully started.
+        run([str(script), "restart"], timeout=10)
 
 
 def reload_swaync() -> None:

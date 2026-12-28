@@ -164,10 +164,10 @@ Rectangle {
         }
     }
 
-    // soft dark veil so text stays readable
+    // dark veil so text stays readable on any wallpaper
     Rectangle {
         anchors.fill: parent
-        color: Qt.rgba(0.04, 0.05, 0.08, 0.28)
+        color: Qt.rgba(0.05, 0.06, 0.10, 0.45)
     }
 
     // ---------------------------------------------------------- frosted card
