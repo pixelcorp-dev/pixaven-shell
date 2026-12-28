@@ -41,7 +41,11 @@ disabled = true
 [os]
 style = "bg:#0d3b2e"
 disabled = false
-format = "[$symbol]($style)"
+format = "[$symbol $name]($style)"
+
+[os.symbols]
+Arch = "\uf303 "
+CachyOS = "\uf303 "
 
 [directory]
 style = "bg:#1a6b4a"
