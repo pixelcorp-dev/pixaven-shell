@@ -35,10 +35,8 @@ if status is-interactive
     # fastfetch with the pixaven logo (config: ~/.config/fastfetch/config.jsonc)
     if command -q fastfetch
         alias ff 'fastfetch'
-        # show it once on a login shell (TTY login), like CachyOS does
-        if status is-login
-            fastfetch
-        end
+        # show it every time a new terminal opens
+        fastfetch
     end
 
     # time / tools
