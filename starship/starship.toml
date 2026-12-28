@@ -41,7 +41,7 @@ disabled = true
 [os]
 style = "bg:#0d3b2e"
 disabled = false
-format = "[$symbol $name]($style)"
+format = "[$symbol]($style)"
 
 [os.symbols]
 Arch = "\uf303 "
