@@ -36,6 +36,7 @@ hl.bind(mainMod .. " + SPACE", run(script("launcher.sh"))) -- pixaven launcher
 hl.bind(mainMod .. " + I", run(script("settings.sh"))) -- pixaven Settings
 hl.bind(mainMod .. " + SHIFT + D", run(script("dock.sh", "toggle")))
 hl.bind(mainMod .. " + SHIFT + E", run(script("powermenu.sh")))
+hl.bind(mainMod .. " + W", run(script("wallpaper.sh"))) -- wallpaper switcher
 hl.bind(mainMod .. " + L", run("loginctl lock-session"))
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.reload_config())
 

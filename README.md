@@ -102,6 +102,7 @@ Options: `bash update.sh --no-pull` (use the local repo files, skip git),
 | `SUPER + Shift + Return` | Floating terminal |
 | `SUPER + Space` | pixaven launcher (press again to close) |
 | `SUPER + I` | pixaven Settings |
+| `SUPER + W` | Open the wallpaper switcher (pick or upload a wallpaper) |
 | `SUPER + E` | File manager |
 | `SUPER + Q` | Close window |
 | `SUPER + H` / `SUPER + Shift + H` | Minimize the window to the dock / restore it |

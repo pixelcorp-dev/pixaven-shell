@@ -5,8 +5,8 @@
 -- systemd/uwsm on your system, remove its line here to avoid two copies.
 
 hl.on("hyprland.start", function()
-    -- wallpaper
-    hl.exec_cmd("hyprpaper")
+    -- wallpaper (small delay so hyprpaper starts after the compositor is ready)
+    hl.exec_cmd("sh -c 'sleep 1 && hyprpaper'")
 
     -- top bar
     hl.exec_cmd("waybar")

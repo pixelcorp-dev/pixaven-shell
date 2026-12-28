@@ -867,9 +867,17 @@ class SettingsWindow(Gtk.ApplicationWindow):
             else:
                 self.toast(f"Wallpaper failed: {msg[:70]}")
 
+        def switch_wallpaper():
+            pv.spawn([str(pv.SCRIPTS / "wallpaper.sh")])
+            self.toast("Wallpaper switcher opened.")
+
         self.add_button(
             sec, "Wallpaper", "Restart hyprpaper to load the real photo wallpaper again", "wallpaper background image reload refresh restore",
             "Reload wallpaper", reload_wallpaper,
+        )
+        self.add_button(
+            sec, "Wallpaper", "Pick or upload a new wallpaper (SUPER + W)", "wallpaper switch change upload pick new background image",
+            "Switch wallpaper", switch_wallpaper,
         )
 
     def build_bar(self) -> None:

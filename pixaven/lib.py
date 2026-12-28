@@ -277,6 +277,7 @@ BIND_ACTIONS: list[tuple[str, str, str, str, str]] = [
     ("screenshot_full", "Screenshot full screen", "exec", "~/.config/hypr/scripts/screenshot.sh full", "Print"),
     ("powermenu", "Power menu", "exec", "~/.config/hypr/scripts/powermenu.sh", "SUPER + SHIFT + E"),
     ("lock", "Lock the screen", "exec", "loginctl lock-session", "SUPER + L"),
+    ("wallpaper", "Open the wallpaper switcher", "exec", "~/.config/hypr/scripts/wallpaper.sh", "SUPER + W"),
 ]
 
 
