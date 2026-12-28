@@ -551,15 +551,8 @@ class LauncherWindow(Gtk.Window):
             return
         if not self._was_active:
             return
-        if self._focus_source:
-            GLib.source_remove(self._focus_source)
-        self._focus_source = GLib.timeout_add(120, self.close_if_inactive)
-
-    def close_if_inactive(self) -> bool:
-        self._focus_source = 0
-        if not self.is_active():
-            self.quit_app()
-        return False
+        # Close immediately when focus leaves the launcher (click outside).
+        self.quit_app()
 
     def on_close(self, *_args) -> bool:
         app = self.get_application()
