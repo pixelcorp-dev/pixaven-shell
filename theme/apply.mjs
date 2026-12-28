@@ -245,14 +245,14 @@ out(
   "fastfetch/config.jsonc",
   `// ${BANNER}
 // Logo: the pixaven mark displayed as an image via Kitty graphics protocol.
-// Image: pixaven-logo.png (stowed alongside this config).
+// Image: pixaven-loho.png (stowed alongside this config).
 // Installed to ~/.config/fastfetch/ by install.sh (stow package: fastfetch).
 ${JSON.stringify(
   {
     $schema: "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
     logo: {
       type: "kitty-direct",
-      source: "logos/pixaven-logo.png",
+      source: "~/.config/fastfetch/logos/pixaven-loho.png",
       padding: { top: 1, left: 2, right: 2 },
     },
     display: {
