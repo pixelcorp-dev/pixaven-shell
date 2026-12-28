@@ -19,6 +19,8 @@ window.quick-window {
     color: {{#text}};
     font-family: Inter;
     box-shadow: 0 18px 48px {{rgba:crust:0.55}};
+    backdrop-filter: blur(24px);
+    -gtk-backdrop-filter: blur(24px);
 }
 
 .sidebar {

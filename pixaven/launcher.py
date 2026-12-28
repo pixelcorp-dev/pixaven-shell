@@ -125,7 +125,9 @@ class LauncherWindow(Gtk.Window):
             LayerShell.init_for_window(self)
             LayerShell.set_namespace(self, "pixaven-launcher")
             LayerShell.set_layer(self, LayerShell.Layer.OVERLAY)
-            LayerShell.set_keyboard_mode(self, LayerShell.KeyboardMode.EXCLUSIVE)
+            # ON_DEMAND lets the compositor move focus to another window on click,
+            # so the launcher closes when the user clicks elsewhere.
+            LayerShell.set_keyboard_mode(self, LayerShell.KeyboardMode.ON_DEMAND)
             try:
                 LayerShell.set_exclusive_zone(self, -1)  # ignore bar and dock
             except (AttributeError, GLib.Error):
