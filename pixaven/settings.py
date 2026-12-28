@@ -1182,11 +1182,6 @@ class SettingsWindow(Gtk.ApplicationWindow):
             0.1, 2.0, 0.05, lambda: float(get("scroll_factor", 1.0) or 1.0),
             lambda v: put("scroll_factor", round(float(v), 2)), "{:.2f}x", float,
         )
-        self.add_dropdown(
-            sec, "Touchpad scroll method", "How two-finger scrolling works", "touchpad scroll method two finger edge",
-            [("Two fingers", "two_finger"), ("Edge", "edge"), ("Hold button + move", "on_button_down"), ("None", "none")],
-            lambda: get("scroll_method", "two_finger"), lambda v: put("scroll_method", v),
-        )
         self.add_switch(
             sec, "Touchpad: tap and drag", "Tap and hold to drag items", "touchpad tap drag",
             lambda: bool(get("tap-and-drag", True)), lambda v: put("tap-and-drag", v),

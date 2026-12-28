@@ -362,7 +362,7 @@ def write_user_lua(settings: dict | None = None, binds: dict | None = None) -> N
     inp = s.get("input") or {}
     if inp:
         touchpad_keys = {
-            "natural_scroll", "tap-to-click", "disable_while_typing", "scroll_method",
+            "natural_scroll", "tap-to-click", "disable_while_typing",
             "left_handed", "drag_lock", "tap-and-drag", "tap_button_map", "middle_button_emulation",
         }
 
