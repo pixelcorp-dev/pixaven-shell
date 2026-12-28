@@ -3,7 +3,6 @@
 format = """
 [](#0d3b2e)\
 $os\
-$username\
 [](bg:#1a6b4a fg:#0d3b2e)\
 $directory\
 [](fg:#1a6b4a bg:#2d9a6b)\
@@ -34,20 +33,15 @@ $time\
 # Disable the blank line at the start of the prompt
 # add_newline = false
 
-# You can also replace your username with a neat symbol like   or disable this
-# and use the os module below
+# Username replaced by OS logo only
 [username]
-show_always = true
-style_user = "bg:#0d3b2e"
-style_root = "bg:#0d3b2e"
-format = '[$user ]($style)'
-disabled = false
+disabled = true
 
-# An alternative to the username module which displays a symbol that
-# represents the current operating system
+# OS logo displayed instead of username
 [os]
 style = "bg:#0d3b2e"
-disabled = true # Disabled by default
+disabled = false
+format = "[$symbol]($style)"
 
 [directory]
 style = "bg:#1a6b4a"
