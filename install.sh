@@ -247,6 +247,16 @@ EOF
 fi
 ok "SDDM theme 'pixaven' is the login screen"
 
+# ------------------------------------------------------------ 7. configure power button
+# By default, systemd-logind powers off the PC when the power button is pressed.
+# We create a drop-in to ignore the power button so Hyprland can handle it.
+SUDO mkdir -p /etc/systemd/logind.conf.d
+$SUDO tee /etc/systemd/logind.conf.d/10-pixaven-power.conf >/dev/null <<'EOF'
+# Written by the Pixelated Heaven installer.
+HandlePowerKey=ignore
+EOF
+ok "Power button configured to be handled by the compositor"
+
 # ------------------------------------------------------------ 6. build the theme
 step "Building the theme colors"
 # The wallpaper is a bundled real photograph (CC0, see hypr/wallpapers/CREDITS.md).

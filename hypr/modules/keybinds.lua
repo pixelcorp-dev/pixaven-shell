@@ -140,4 +140,13 @@ hl.bind("XF86AudioNext", run("playerctl next"), { locked = true })
 hl.bind("XF86AudioPrev", run("playerctl previous"), { locked = true })
 hl.bind("XF86AudioPlay", run("playerctl play-pause"), { locked = true })
 hl.bind("XF86AudioPause", run("playerctl play-pause"), { locked = true })
-hl.bind("XF86AudioStop", run("playerctl stop"), { locked = true })
+hl.bind(
+    "XF86AudioStop",
+    run("playerctl stop"),
+    { locked = true }
+)
+hl.bind(
+    "XF86PowerOff",
+    run(script("powermenu.sh")),
+    { locked = true }
+)
