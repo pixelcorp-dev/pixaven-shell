@@ -422,6 +422,33 @@ h1 {
   gap: 2px;
 }
 
+.pill.module-group-wlan {
+  padding: 0 6px;
+  gap: 4px;
+}
+
+.subpills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.subpill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 6px;
+  height: 22px;
+  border-radius: 8px;
+  background: rgba(var(--text-rgb), 0.06);
+  cursor: pointer;
+  font-size: 12.5px;
+}
+
+.subpill span {
+  font-size: 12px;
+}
+
 .ws {
   width: 24px;
   height: 24px;

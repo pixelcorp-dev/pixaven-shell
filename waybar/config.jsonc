@@ -13,7 +13,7 @@
 
     "modules-left": ["hyprland/workspaces", "hyprland/window"],
     "modules-center": ["clock"],
-    "modules-right": ["cpu", "memory", "network", "bluetooth", "pulseaudio", "battery", "custom/win-min", "custom/win-max", "custom/win-close", "custom/power"],
+    "modules-right": ["cpu", "memory", "group/wlan", "pulseaudio", "custom/win-min", "custom/win-max", "custom/win-close", "custom/power"],
 
     "hyprland/workspaces": {
         "format": "{name}",
@@ -102,6 +102,11 @@
         "states": { "warning": 25, "critical": 10 },
         "tooltip-format": "{timeTo} · {power:.1f} W · click for details",
         "on-click": "~/.config/hypr/scripts/quick.sh battery"
+    },
+
+    "group/wlan": {
+        "orientation": "horizontal",
+        "modules": ["network", "bluetooth", "battery"]
     },
 
     "custom/win-min": {

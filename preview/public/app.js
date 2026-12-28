@@ -96,6 +96,25 @@ function buildModule(name) {
     pill.addEventListener("click", () => toggleQuick(quickPages[name]));
   }
   switch (name) {
+    case "group/wlan": {
+      pill.classList.add("group");
+      pill.innerHTML = "";
+      const sub = document.createElement("div");
+      sub.className = "subpills";
+      for (const subName of ["network", "bluetooth", "battery"]) {
+        const sp = document.createElement("div");
+        sp.className = `subpill ${moduleClass(subName)}`;
+        if (subName === "network") sp.innerHTML = `${icon("wifi")}<span>home</span>`;
+        else if (subName === "bluetooth") sp.innerHTML = `${icon("bluetooth")}<span>on</span>`;
+        else if (subName === "battery") sp.innerHTML = `${icon("battery")}<span>86%</span>`;
+        sp.dataset.quick = subName;
+        sp.title = `Click for ${subName} options`;
+        sp.addEventListener("click", () => toggleQuick(subName));
+        sub.append(sp);
+      }
+      pill.append(sub);
+      break;
+    }
     case "hyprland/workspaces": {
       for (let i = 1; i <= 5; i++) {
         const ws = document.createElement("span");
