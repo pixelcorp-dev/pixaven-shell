@@ -170,6 +170,38 @@ tooltip label {
     color: @red;
 }
 
+/* window control dots: minimize, maximize, close (active window) */
+#custom-win-min,
+#custom-win-max,
+#custom-win-close {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0 3px;
+    margin: 0;
+    font-size: 14px;
+    min-height: 0;
+}
+
+#custom-win-min {
+    color: @yellow;
+}
+
+#custom-win-max {
+    color: @green;
+}
+
+#custom-win-close {
+    color: @red;
+}
+
+#custom-win-min:hover,
+#custom-win-max:hover,
+#custom-win-close:hover {
+    color: @text;
+    background: transparent;
+}
+
 /* power button */
 #custom-power {
     padding: 0 11px;

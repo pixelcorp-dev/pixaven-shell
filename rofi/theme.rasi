@@ -2,7 +2,7 @@
  *
  * Same layout as launcher.rasi.tpl, with fixed sidebar values. Used when you
  * run `rofi -show drun` by hand or when Python GTK 4 (the pixaven launcher)
- * is not installed. SUPER + R opens the pixaven launcher.
+ * is not installed. SUPER + SPACE opens the pixaven launcher.
  *
  * Layout: left sidebar (OS logo, OS name, shell, user, host, theme, clock,
  * date, uptime) + right column with the search bar above ONE app list.

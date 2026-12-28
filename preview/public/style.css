@@ -463,6 +463,22 @@ h1 {
   padding: 0 11px;
 }
 
+.pill.module-custom-win-min,
+.pill.module-custom-win-max,
+.pill.module-custom-win-close {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  padding: 0 2px;
+  font-size: 14px;
+}
+
+.module-custom-win-min { color: var(--yellow); }
+.module-custom-win-max { color: var(--green); }
+.module-custom-win-close { color: var(--red); }
+
 .ico {
   display: inline-flex;
   width: 15px;

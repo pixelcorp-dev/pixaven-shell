@@ -80,10 +80,10 @@ Options: `bash update.sh --no-pull` (use the local repo files, skip git),
 | Piece | What it does |
 | --- | --- |
 | **Hyprland 0.57+ (Lua)** | `hypr/hyprland.lua` + small modules in `hypr/modules/` |
-| **pixaven launcher** | `SUPER + R`. Left sidebar (OS logo + name, user, host, theme, clock, date, uptime, palette), search bar above **one** app column, **real app icons**, **right-click an app to pin it on the dock** |
+| **pixaven launcher** | `SUPER + SPACE`. Left sidebar (OS logo + name, user, host, theme, clock, date, uptime, palette), search bar above **one** app column, **real app icons**, **right-click an app to pin it on the dock**. Press the key again, press Esc or click another window to close it |
 | **Dock** | nwg-dock-hyprland, frosted glass, launcher button on the left, pinned and running apps, right-click menu (pin/unpin, new window, close, float, fullscreen) |
 | **pixaven Settings** | `SUPER + I` or the **Settings** entry in the app menu. Search bar + categories, everything applies immediately |
-| **Top bar** | Waybar with glass islands: launcher, workspaces, window title, clock, CPU, RAM, network, volume, battery, power |
+| **Top bar** | Waybar with glass islands: launcher, workspaces, window title, clock, CPU, RAM, network, volume, battery, **three window dots (minimize, maximize, close)**, power |
 | **Notifications** | SwayNC, frosted cards; `swaync-client -t` opens the control center |
 | **Terminal** | kitty with frosted blur, rounded cursor with a short trail, ligatures, Nerd Font glyphs, **starship** prompt (fish and bash) |
 | **Lock / idle** | hyprlock (frosted glass, big clock) and hypridle (dim, screen off, lock, suspend) |
@@ -100,7 +100,7 @@ Options: `bash update.sh --no-pull` (use the local repo files, skip git),
 | --- | --- |
 | `SUPER + Return` | Terminal (kitty) |
 | `SUPER + Shift + Return` | Floating terminal |
-| `SUPER + R` | pixaven launcher |
+| `SUPER + Space` | pixaven launcher (press again to close) |
 | `SUPER + I` | pixaven Settings |
 | `SUPER + E` | File manager |
 | `SUPER + Q` | Close window |
@@ -138,6 +138,7 @@ Change keys in `hypr/modules/keybinds.lua`, or use **Settings → Keybinds**
   Pins go to `~/.cache/nwg-dock-pinned`, the file the dock reads; the dock
   restarts by itself. You can also right-click a dock icon to pin/unpin.
 - Keyboard: type, `↑`/`↓` move, `Enter` open, `Esc` close.
+- `SUPER + Space` again, `Esc`, or clicking another window closes the launcher.
 
 If Python GTK 4 is missing, `launcher.sh` falls back to a rofi theme with the
 same sidebar layout (`rofi/launcher.rasi.tpl`, live values from
@@ -195,6 +196,11 @@ the old `hyprctl keyword` does not work with Lua configs.
 
 ## Minimize, maximize, close (like Windows)
 
+Three colored dots on the right side of the top bar control the active
+window: **yellow** minimizes, **green** maximizes or restores, and **red**
+closes it. They call `hypr/scripts/window.sh`, so they work for every app,
+including tiled windows without a title bar.
+
 Hyprland has no built-in minimize. pixaven uses the official Hyprland wiki
 pattern: the window is tagged and moved to a hidden special workspace
 (`special:minimized`); the dock keeps the app icon, and `SUPER + Shift + H`
@@ -202,8 +208,7 @@ brings the window back (`hypr/scripts/window.sh`). `SUPER + M` toggles
 **maximized** (not fullscreen) and `SUPER + F` is real fullscreen.
 
 GTK apps (Thunar, Firefox, GNOME apps) draw their own title-bar buttons
-(minimize, maximize, close) and they work with these actions. Tiled
-kitty windows have no title bar, so use `SUPER + H` / `SUPER + M` / `SUPER + Q`.
+(minimize, maximize, close) and they work with these actions.
 
 ---
 
@@ -226,8 +231,10 @@ and run `node theme/apply.mjs`.
 
 ## The theme system
 
-`theme/theme.json` is the single source of truth (palette, gaps, rounding,
-blur, bar, dock, terminal, launcher sizes, font). Run:
+`theme/theme.json` is the single source of truth (color mode, palette, gaps,
+rounding and corner curve, blur, bar, dock, terminal, launcher sizes, font).
+Dark mode is the default. Settings > Appearance > Mode switches the whole
+palette and the GTK apps between dark and light. Run:
 
 ```bash
 node theme/apply.mjs      # compile colors + sizes into every app's files
@@ -280,6 +287,7 @@ rofi/                 config.rasi, theme.rasi, launcher.rasi.tpl, colors.rasi (g
 sddm/theme/           Main.qml, theme.conf(.tpl), metadata.desktop, background.jpg, banner.svg
 starship/             starship.toml        [~/.config/starship.toml]
 fish/                 config.fish          [~/.config/fish/config.fish]
+gtk-3.0/ gtk-4.0/     settings.ini (dark mode default for GTK apps)
 fastfetch/            config.jsonc (pixaven ASCII logo + info modules) [~/.config/fastfetch/config.jsonc]
 logos/                pixaven-logo.svg/.png, pixaven-banner.svg/.png, pixaven-mono.svg
 applications/         pixaven-settings.desktop, pixaven-launcher.desktop
@@ -294,7 +302,7 @@ update.sh             apply new changes to an installed system
 rebuilds the theme and refreshes the SDDM login theme.
 
 Stow packages: `hypr waybar kitty rofi swaync nwg-dock-hyprland pixaven
-starship fish fastfetch`. Each package is stowed into its own folder under
+starship fish fastfetch gtk-3.0 gtk-4.0`. Each package is stowed into its own folder under
 `~/.config` (`starship.toml` goes directly into `~/.config`).
 
 ## Logo, banner and fastfetch

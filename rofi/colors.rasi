@@ -20,5 +20,5 @@
     selected-line: rgba(122, 167, 247, 0.9);
     urgent:        #ee8d8d;
     ok:            #8ed69b;
-    radius:        18px;
+    radius:        22px;
 }

@@ -76,6 +76,22 @@ def write_theme(theme: dict) -> bool:
         return False
 
 
+def write_gtk_mode(mode: str) -> None:
+    """Set the GTK dark/light preference for GTK 3 and GTK 4 apps."""
+    dark = "0" if mode == "light" else "1"
+    for folder in ("gtk-3.0", "gtk-4.0"):
+        path = CFG / folder / "settings.ini"
+        try:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(
+                "[Settings]\n"
+                f"gtk-application-prefer-dark-theme={dark}\n"
+                "gtk-icon-theme-name=Papirus\n"
+            )
+        except OSError:
+            pass
+
+
 def compile_theme() -> tuple[bool, str]:
     """Run `node theme/apply.mjs` in the repo. Returns (ok, message)."""
     repo = repo_dir()
@@ -237,7 +253,7 @@ def save_settings(data: dict) -> None:
 
 # actions that Settings > Keybinds can rebind: id -> (label, kind, value, default keys)
 BIND_ACTIONS: list[tuple[str, str, str, str, str]] = [
-    ("launcher", "Open the launcher", "exec", "~/.config/hypr/scripts/launcher.sh", "SUPER + R"),
+    ("launcher", "Open the launcher", "exec", "~/.config/hypr/scripts/launcher.sh", "SUPER + SPACE"),
     ("settings", "Open Settings", "exec", "~/.config/hypr/scripts/settings.sh", "SUPER + I"),
     ("terminal", "Open the terminal", "exec", "kitty", "SUPER + RETURN"),
     ("float_terminal", "Open a floating terminal", "exec", "kitty --class kitty-float", "SUPER + SHIFT + RETURN"),

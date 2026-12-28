@@ -1,5 +1,5 @@
 // Pixelated Heaven · rofi config (fallback launcher).
-// SUPER + R runs ~/.config/hypr/scripts/launcher.sh, which opens the pixaven
+// SUPER + SPACE runs ~/.config/hypr/scripts/launcher.sh, which opens the pixaven
 // launcher (GTK). When rofi is used instead, it passes the live sidebar theme
 // (-theme). Running `rofi -show drun` by hand uses theme.rasi.
 configuration {

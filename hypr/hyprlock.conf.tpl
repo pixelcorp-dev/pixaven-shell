@@ -84,7 +84,7 @@ input-field {
 # hint
 label {
     monitor =
-    text = pixaven shell  ·  SUPER + L locks  ·  SUPER + R opens the launcher
+    text = pixaven shell  ·  SUPER + L locks  ·  SUPER + SPACE opens the launcher
     font_family = Inter
     font_size = 12
     color = {{rgba:text:0.5}}

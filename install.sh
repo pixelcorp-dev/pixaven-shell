@@ -283,7 +283,7 @@ fi
 step "Linking the dotfiles into ~/.config (GNU Stow)"
 CFG="${XDG_CONFIG_HOME:-$HOME/.config}"
 COPY_TARGET="$HOME/.local/share/applications"
-PACKAGES=(hypr waybar kitty rofi swaync nwg-dock-hyprland pixaven starship fish fastfetch)
+PACKAGES=(hypr waybar kitty rofi swaync nwg-dock-hyprland pixaven starship fish fastfetch gtk-3.0 gtk-4.0)
 STAMP="$(date +%Y%m%d-%H%M%S)"
 
 BACKUP="$CFG/.pixaven-backup-$STAMP"
@@ -417,7 +417,7 @@ fi
 say ""
 say "${c_b}${c_g}Pixelated Heaven is installed.${c_reset}"
 say ""
-say "  ${c_b}Super + R${c_reset}       launcher (search, real icons, right-click to pin)"
+say "  ${c_b}Super + Space${c_reset}   launcher (search, real icons, right-click to pin)"
 say "  ${c_b}Super + I${c_reset}       Settings (theme, monitors, input, keybinds, dock)"
 say "  ${c_b}Super + Return${c_reset}  terminal        ${c_d}(kitty, with blur + starship)${c_reset}"
 say "  ${c_b}Super + E${c_reset}       file manager    ${c_d}(Thunar)${c_reset}"

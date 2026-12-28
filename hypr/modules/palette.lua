@@ -28,8 +28,8 @@ P.ui = {
     gaps_in = 8,
     gaps_out = 16,
     border_size = 2,
-    rounding = 12,
-    rounding_power = 2,
+    rounding = 16,
+    rounding_power = 4.2,
     active_opacity = 1,
     inactive_opacity = 0.96,
     shadow = {
@@ -55,7 +55,7 @@ P.ui = {
     },
     bar = {
         height = 38,
-        radius = 12,
+        radius = 14,
         margin = 8,
         gap = 6,
         opacity = 0.72,
@@ -65,7 +65,7 @@ P.ui = {
     },
     dock = {
         icon = 44,
-        radius = 18,
+        radius = 22,
         opacity = 0.62,
         margin = 10,
     },
@@ -79,7 +79,7 @@ P.ui = {
         width = 820,
         height = 560,
         opacity = 0.86,
-        radius = 18,
+        radius = 22,
         sidebar = 240,
     },
     notify = {

@@ -46,6 +46,24 @@ ACCENTS = [
     ("Rose", "#ef93b4", "#f0b28a", "#a9cdf7"),
 ]
 
+DARK_PALETTE = {
+    "crust": "#0d0f15", "mantle": "#13161f", "base": "#191d28",
+    "surface0": "#212635", "surface1": "#2a3044", "surface2": "#39415a",
+    "overlay": "#737d9c", "subtext": "#aab3c9", "text": "#f0f2f8",
+    "accent": "#7aa7f7", "accent2": "#e79ac2", "sky": "#7ec4f2",
+    "teal": "#6cd3c1", "green": "#8ed69b", "yellow": "#f0cb80",
+    "peach": "#f0b38d", "red": "#ee8d8d", "pink": "#efb6d8",
+}
+
+LIGHT_PALETTE = {
+    "crust": "#dde3ef", "mantle": "#e9edf6", "base": "#f5f7fc",
+    "surface0": "#e6ebf5", "surface1": "#d9e0ee", "surface2": "#c4cde0",
+    "overlay": "#7a849c", "subtext": "#4f5a72", "text": "#1b2232",
+    "accent": "#3b6fd8", "accent2": "#bc558d", "sky": "#2680c4",
+    "teal": "#1f9a88", "green": "#3c9652", "yellow": "#a97a12",
+    "peach": "#bf6c36", "red": "#cf4444", "pink": "#b95f9e",
+}
+
 SECTIONS = [
     ("overview", "System", "Live CPU, GPU, memory, battery and quick actions"),
     ("appearance", "Appearance", "Colors, spacing, corners, blur and shadows"),
@@ -174,7 +192,7 @@ class SettingsWindow(Gtk.ApplicationWindow):
     def __init__(self, app: Gtk.Application):
         super().__init__(application=app, title="pixaven-settings")
         self.set_default_size(1040, 700)
-        self.add_css_class("settings")
+        self.add_css_class("settings-window")
         if LayerShell is not None:
             LayerShell.init_for_window(self)
             LayerShell.set_namespace(self, "pixaven-settings")
@@ -212,6 +230,7 @@ class SettingsWindow(Gtk.ApplicationWindow):
 
     def build_ui(self) -> None:
         root = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=0)
+        root.add_css_class("settings")
         self.set_child(root)
 
         header = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=6)
@@ -653,6 +672,22 @@ class SettingsWindow(Gtk.ApplicationWindow):
         palette = self.theme_data.get("palette", {})
         hypr = self.theme_data.get("hypr", {})
 
+        def mode_set(value):
+            src = LIGHT_PALETTE if value == "light" else DARK_PALETTE
+            palette.update(src)
+            mode = "light" if value == "light" else "dark"
+            self.theme_data["mode"] = mode
+            pv.write_gtk_mode(mode)
+            self.apply_theme("Light mode set." if mode == "light" else "Dark mode set.")
+
+        self.add_dropdown(
+            sec, "Mode", "Dark is the default. Light changes the palette and GTK apps",
+            "dark light mode theme appearance night day",
+            [("Dark (default)", "dark"), ("Light", "light")],
+            lambda: "light" if str(self.theme_data.get("mode", "dark")) == "light" else "dark",
+            mode_set,
+        )
+
         def accent_get():
             current = str(palette.get("accent", "")).lower()
             for i, (_label, a1, _a2, _sky) in enumerate(ACCENTS):
@@ -723,6 +758,11 @@ class SettingsWindow(Gtk.ApplicationWindow):
         self.add_scale(
             sec, "Window corner radius", "0 = square corners", "rounding corners radius window shape", 0, 24, 1,
             rounding_get, rounding_set, "{:.0f}px",
+        )
+        self.add_theme_scale(
+            sec, "Corner curve", "Higher values make a smoother, truly curved (squircle) corner",
+            "rounding power curve squircle corners radius shape", "hypr.rounding_power", 1.0, 10.0, 0.2,
+            "{:.1f}", float, "Corner curve updated.",
         )
 
         def border_get():
@@ -1075,7 +1115,7 @@ class SettingsWindow(Gtk.ApplicationWindow):
             self.queue_apply()
 
         self.add_entry(
-            sec, "Keyboard layout", "For example: us, de, fr, gb, or us,de to switch with SUPER + Space later",
+            sec, "Keyboard layout", "For example: us, de, fr, gb, or us,de for two layouts",
             "keyboard layout language keymap xkb", lambda: get("kb_layout", "us"), lambda v: put("kb_layout", v), "us",
         )
         self.add_scale(
@@ -1227,7 +1267,7 @@ class SettingsWindow(Gtk.ApplicationWindow):
 
         self.add_info(
             sec, "Pin apps from the launcher",
-            "Press SUPER + R, then right-click an app > Pin to dock", "pin dock pinned launcher right click",
+            "Press SUPER + SPACE, then right-click an app > Pin to dock", "pin dock pinned launcher right click",
         )
 
         pins = pv.load_pins()

@@ -102,6 +102,10 @@ class LauncherWindow(Gtk.Window):
         super().__init__(application=app, title="pixaven-launcher")
         self.set_decorated(False)
         self.set_resizable(False)
+        self.add_css_class("launcher-window")
+        self._closing = False
+        self._was_active = False
+        self._focus_source = 0
         self.theme = pv.read_theme()
         self.apps: list[dict] = []
         self.row_apps: dict[Gtk.ListBoxRow, dict] = {}
@@ -132,6 +136,7 @@ class LauncherWindow(Gtk.Window):
             self.set_title("pixaven-launcher")
 
         self.connect("close-request", self.on_close)
+        self.connect("notify::is-active", self.on_active_changed)
         self.build()
         self.reload_apps()
 
@@ -392,7 +397,7 @@ class LauncherWindow(Gtk.Window):
         ok = pv.launch_entry(app)
         if not ok:
             pv.notify("pixaven", f"Could not start {app['name']}")
-        self.close()
+        self.quit_app()
 
     def launch_selected(self) -> None:
         row = self.listbox.get_selected_row()
@@ -446,7 +451,7 @@ class LauncherWindow(Gtk.Window):
     def on_key(self, _controller, keyval, _keycode, _state) -> bool:
         name = Gdk.keyval_name(keyval) or ""
         if name == "Escape":
-            self.close()
+            self.quit_app()
             return True
         if name in ("Return", "KP_Enter", "ISO_Enter"):
             self.launch_selected()
@@ -481,8 +486,43 @@ class LauncherWindow(Gtk.Window):
         self.uptime_label.set_text(f"up {pv.uptime_text()}")
         return True
 
+    def quit_app(self) -> None:
+        """Close the launcher now and stop the process even if close is slow."""
+        if self._closing:
+            return
+        self._closing = True
+        self.close()
+        GLib.timeout_add(150, self._force_quit)
+
+    def _force_quit(self) -> bool:
+        app = self.get_application()
+        if app is not None:
+            app.quit()
+        return False
+
+    def on_active_changed(self, *_args) -> None:
+        if self.is_active():
+            self._was_active = True
+            if self._focus_source:
+                GLib.source_remove(self._focus_source)
+                self._focus_source = 0
+            return
+        if not self._was_active:
+            return
+        if self._focus_source:
+            GLib.source_remove(self._focus_source)
+        self._focus_source = GLib.timeout_add(120, self.close_if_inactive)
+
+    def close_if_inactive(self) -> bool:
+        self._focus_source = 0
+        if not self.is_active():
+            self.quit_app()
+        return False
+
     def on_close(self, *_args) -> bool:
-        self.get_application().quit()
+        app = self.get_application()
+        if app is not None:
+            app.quit()
         return False
 
 

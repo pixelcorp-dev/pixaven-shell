@@ -51,7 +51,7 @@ tooltip label {
 #custom-power {
     background: alpha(@base, 0.72);
     border: 1px solid alpha(@text, 0.12);
-    border-radius: 12px;
+    border-radius: 14px;
     box-shadow: 0 6px 16px alpha(@crust, 0.35);
     margin: 6px 4px;
     padding: 0 6px;
@@ -168,6 +168,38 @@ tooltip label {
 
 #network.disconnected {
     color: @red;
+}
+
+/* window control dots: minimize, maximize, close (active window) */
+#custom-win-min,
+#custom-win-max,
+#custom-win-close {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    padding: 0 3px;
+    margin: 0;
+    font-size: 14px;
+    min-height: 0;
+}
+
+#custom-win-min {
+    color: @yellow;
+}
+
+#custom-win-max {
+    color: @green;
+}
+
+#custom-win-close {
+    color: @red;
+}
+
+#custom-win-min:hover,
+#custom-win-max:hover,
+#custom-win-close:hover {
+    color: @text;
+    background: transparent;
 }
 
 /* power button */

@@ -90,7 +90,7 @@ function buildModule(name) {
   switch (name) {
     case "custom/launcher":
       pill.innerHTML = icon("launch");
-      pill.title = "pixaven launcher (SUPER + R)";
+      pill.title = "pixaven launcher (SUPER + SPACE)";
       break;
     case "hyprland/workspaces": {
       for (let i = 1; i <= 5; i++) {
@@ -126,6 +126,18 @@ function buildModule(name) {
     case "battery":
       pill.innerHTML = `${icon("battery")}<span>86%</span>`;
       break;
+    case "custom/win-min":
+      pill.textContent = "●";
+      pill.title = "Minimize the active window";
+      break;
+    case "custom/win-max":
+      pill.textContent = "●";
+      pill.title = "Maximize / restore the active window";
+      break;
+    case "custom/win-close":
+      pill.textContent = "●";
+      pill.title = "Close the active window";
+      break;
     case "custom/power":
       pill.innerHTML = icon("power");
       pill.title = "Power menu (SUPER + SHIFT + E)";
@@ -154,7 +166,7 @@ function buildDock() {
   const launchBtn = document.createElement("button");
   launchBtn.type = "button";
   launchBtn.className = "dock-btn dock-launch";
-  launchBtn.title = "Open the launcher (SUPER + R)";
+  launchBtn.title = "Open the launcher (SUPER + SPACE)";
   launchBtn.innerHTML = ICONS.launch;
   launchBtn.addEventListener("click", () => setScreen("launcher"));
   dock.append(launchBtn);

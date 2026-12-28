@@ -1,5 +1,6 @@
 #!/usr/bin/env bash
-# pixaven launcher (SUPER + R, or click the launcher button on the dock).
+# pixaven launcher (SUPER + SPACE, or click the launcher button on the dock).
+# Press the key again while it is open to close it.
 #
 # Primary launcher: `pixaven/launcher.py` (GTK 4 + gtk4-layer-shell). It runs
 # as an overlay on the OVERLAY layer, so it does not appear in the dock. It has
@@ -46,7 +47,13 @@ from gi.repository import Gtk, Gtk4LayerShell
 sys.exit(0 if Gtk4LayerShell.is_supported() else 1)
 PY
 }
+GTK_MATCH="python3 .*pixaven/launcher\\.py"
 if [ "${1:-}" != "--rofi" ] && [ "${1:-}" != "--print" ] && [ -f "$GTK_APP" ]; then
+    # Toggle: a second press closes the open launcher.
+    if pgrep -f "$GTK_MATCH" >/dev/null 2>&1; then
+        pkill -f "$GTK_MATCH" 2>/dev/null || true
+        exit 0
+    fi
     if layer_shell_ok; then
         exec python3 "$GTK_APP" "$@"
     fi

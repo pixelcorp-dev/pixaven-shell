@@ -4,6 +4,13 @@
 
 /* ------------------------------------------------------------ launcher */
 
+/* Layer surfaces have square native bounds. A transparent window lets the
+   rounded card below show the desktop at the corners. */
+window.launcher-window,
+window.settings-window {
+    background-color: transparent;
+}
+
 .launcher {
     background-color: {{rgba:base:launcher.opacity}};
     border: 1px solid {{rgba:text:0.16}};
@@ -168,7 +175,9 @@
 /* ------------------------------------------------------------ settings */
 
 .settings {
-    background-color: {{rgba:base:0.92}};
+    background-color: {{rgba:base:0.96}};
+    border: 1px solid {{rgba:text:0.14}};
+    border-radius: 22px;
     color: {{#text}};
     font-family: Inter;
 }

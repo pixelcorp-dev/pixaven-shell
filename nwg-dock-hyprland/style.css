@@ -15,7 +15,7 @@ window {
 #box {
     background-color: alpha(@pv_mantle, 0.62);
     border: 1px solid @pv_border;
-    border-radius: 18px;
+    border-radius: 22px;
     padding: 6px 10px;
     box-shadow: 0 8px 24px alpha(@pv_crust, 0.45);
     transition: background-color 200ms ease;

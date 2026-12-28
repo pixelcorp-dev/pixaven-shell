@@ -94,8 +94,9 @@ else
         if [ -z "$upstream" ]; then
             warn "The current branch has no upstream. Using the files already in the repo."
         else
-            # Save the files Settings writes inside the repo before the reset.
-            for f in "hypr/modules/user.lua" "pixaven/settings.json" "pixaven/keybinds.json" "pixaven/dock.env"; do
+            # Save the files Settings writes inside the repo before the reset:
+            # personal overrides (user.lua), theme colors and the dark/light mode.
+            for f in "hypr/modules/user.lua" "theme/theme.json" "gtk-3.0/settings.ini" "gtk-4.0/settings.ini"; do
                 if [ -f "$REPO/$f" ] && [ ! -L "$REPO/$f" ]; then
                     if [ "$DRY" = 0 ]; then
                         mkdir -p "$BACKUP/$(dirname "$f")"
@@ -163,7 +164,8 @@ if [ "$DRY" = 0 ] && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyp
     if command -v swaync-client >/dev/null 2>&1; then
         swaync-client -rs >/dev/null 2>&1 || true
     fi
-    ok "Hyprland, top bar, dock and notifications reloaded"
+    pkill -SIGUSR1 -x kitty 2>/dev/null || true
+    ok "Hyprland, top bar, dock, notifications and kitty reloaded"
 else
     warn "No running Hyprland session found. Press Super + Shift + R after login to reload."
 fi

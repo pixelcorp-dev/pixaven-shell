@@ -32,7 +32,7 @@ hl.bind(
     run("kitty --class kitty-float", { float = true, size = "1040 660", center = true })
 )
 hl.bind(mainMod .. " + E", run(fileManager))
-hl.bind(mainMod .. " + R", run(script("launcher.sh"))) -- pixaven launcher
+hl.bind(mainMod .. " + SPACE", run(script("launcher.sh"))) -- pixaven launcher
 hl.bind(mainMod .. " + I", run(script("settings.sh"))) -- pixaven Settings
 hl.bind(mainMod .. " + SHIFT + D", run(script("dock.sh", "toggle")))
 hl.bind(mainMod .. " + SHIFT + E", run(script("powermenu.sh")))

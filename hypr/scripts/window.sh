@@ -4,6 +4,7 @@
 #   window.sh minimize   send the active window to the dock (hidden workspace)
 #   window.sh restore    bring back the last minimized window
 #   window.sh maximize   toggle maximize for the active window (like Windows)
+#   window.sh close      close the active window
 #
 # Hyprland (0.57) has no built-in minimize. We use the official Hyprland wiki
 # pattern: tag the window and move it to a hidden special workspace. The dock
@@ -50,8 +51,11 @@ case "${1:-minimize}" in
     maximize)
         hyprctl dispatch 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })' >/dev/null
         ;;
+    close)
+        hyprctl eval 'hl.dispatch(hl.dsp.window.close())' >/dev/null
+        ;;
     *)
-        echo "usage: window.sh [minimize|restore|maximize]" >&2
+        echo "usage: window.sh [minimize|restore|maximize|close]" >&2
         exit 2
         ;;
 esac

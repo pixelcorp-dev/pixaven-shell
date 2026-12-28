@@ -13,11 +13,11 @@
 
     "modules-left": ["custom/launcher", "hyprland/workspaces", "hyprland/window"],
     "modules-center": ["clock"],
-    "modules-right": ["cpu", "memory", "network", "pulseaudio", "battery", "custom/power"],
+    "modules-right": ["cpu", "memory", "network", "pulseaudio", "battery", "custom/win-min", "custom/win-max", "custom/win-close", "custom/power"],
 
     "custom/launcher": {
         "format": "",
-        "tooltip-format": "Applications · SUPER + R",
+        "tooltip-format": "Applications · SUPER + SPACE",
         "on-click": "~/.config/hypr/scripts/launcher.sh"
     },
 
@@ -93,6 +93,24 @@
         },
         "states": { "warning": 25, "critical": 10 },
         "tooltip-format": "{timeTo} · {power:.1f} W"
+    },
+
+    "custom/win-min": {
+        "format": "●",
+        "tooltip-format": "Minimize the active window · SUPER + H",
+        "on-click": "~/.config/hypr/scripts/window.sh minimize"
+    },
+
+    "custom/win-max": {
+        "format": "●",
+        "tooltip-format": "Maximize / restore the active window · SUPER + M",
+        "on-click": "~/.config/hypr/scripts/window.sh maximize"
+    },
+
+    "custom/win-close": {
+        "format": "●",
+        "tooltip-format": "Close the active window · SUPER + Q",
+        "on-click": "~/.config/hypr/scripts/window.sh close"
     },
 
     "custom/power": {
