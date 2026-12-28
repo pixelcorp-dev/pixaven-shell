@@ -95,22 +95,18 @@ def compile_theme() -> tuple[bool, str]:
         return False, str(err)
 
 
-def regenerate_wallpaper() -> tuple[bool, str]:
+def reload_wallpaper() -> tuple[bool, str]:
+    """Restart hyprpaper so the bundled real wallpaper loads again."""
     repo = repo_dir()
-    node = shutil.which("node")
-    if repo is None or node is None:
-        return False, "node or the dotfiles repo was not found"
-    try:
-        res = subprocess.run(
-            [node, str(repo / "theme" / "wallpaper.mjs")],
-            cwd=str(repo),
-            capture_output=True,
-            text=True,
-            timeout=180,
-        )
-        return res.returncode == 0, (res.stdout + res.stderr).strip()
-    except (OSError, subprocess.SubprocessError) as err:
-        return False, str(err)
+    wallpaper = repo / "hypr" / "wallpapers" / "pixaven.jpg" if repo else None
+    if wallpaper is None or not wallpaper.is_file():
+        return False, "the wallpaper file pixaven.jpg was not found"
+    if shutil.which("hyprpaper") is None:
+        return False, "hyprpaper is not installed"
+    spawn(["pkill", "-x", "hyprpaper"])
+    time.sleep(0.3)
+    spawn(["hyprpaper"])
+    return True, "wallpaper reloaded"
 
 
 # ------------------------------------------------------------------ processes
@@ -185,6 +181,16 @@ def restart_dock() -> None:
         spawn([str(script), "restart"])
 
 
+def reload_swaync() -> None:
+    if shutil.which("swaync-client"):
+        spawn(["swaync-client", "-rs"])
+
+
+def reload_kitty() -> None:
+    if shutil.which("pkill"):
+        spawn(["pkill", "-SIGUSR1", "-x", "kitty"])
+
+
 # ------------------------------------------------------------------ settings
 
 DEFAULT_SETTINGS: dict = {
@@ -194,11 +200,14 @@ DEFAULT_SETTINGS: dict = {
     "border_size": None,
     "active_opacity": None,
     "inactive_opacity": None,
-    "blur_enabled": True,
-    "blur_size": None,
-    "blur_passes": None,
     "animations": True,
-    "shadow_enabled": True,
+    "layout": None,
+    "dwindle_preserve_split": None,
+    "dwindle_smart_split": None,
+    "master_new_status": None,
+    "dim_inactive": None,
+    "dim_strength": None,
+    "focus_on_activate": None,
     "input": {},
     "monitors": [],
 }
@@ -231,6 +240,7 @@ BIND_ACTIONS: list[tuple[str, str, str, str, str]] = [
     ("launcher", "Open the launcher", "exec", "~/.config/hypr/scripts/launcher.sh", "SUPER + R"),
     ("settings", "Open Settings", "exec", "~/.config/hypr/scripts/settings.sh", "SUPER + I"),
     ("terminal", "Open the terminal", "exec", "kitty", "SUPER + RETURN"),
+    ("float_terminal", "Open a floating terminal", "exec", "kitty --class kitty-float", "SUPER + SHIFT + RETURN"),
     ("files", "Open the file manager", "exec", "xdg-open ~", "SUPER + E"),
     ("close", "Close the window", "lua", "hl.dsp.window.close()", "SUPER + Q"),
     ("minimize", "Minimize to the dock", "exec", "~/.config/hypr/scripts/window.sh minimize", "SUPER + H"),
@@ -238,7 +248,15 @@ BIND_ACTIONS: list[tuple[str, str, str, str, str]] = [
     ("maximize", "Maximize / restore", "lua", 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })', "SUPER + M"),
     ("fullscreen", "Fullscreen", "lua", 'hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" })', "SUPER + F"),
     ("float", "Float / tile window", "lua", 'hl.dsp.window.float({ action = "toggle" })', "SUPER + V"),
-    ("screenshot", "Screenshot", "exec", "~/.config/hypr/scripts/screenshot.sh region", "SUPER + SHIFT + S"),
+    ("center", "Center a floating window", "lua", "hl.dsp.window.center()", "SUPER + C"),
+    ("pin_window", "Pin / unpin the window", "lua", 'hl.dsp.window.pin({ action = "toggle" })', "SUPER + SHIFT + P"),
+    ("group", "Group / ungroup window", "lua", "hl.dsp.group.toggle()", "SUPER + G"),
+    ("split", "Toggle split layout", "lua", 'hl.dsp.layout("togglesplit")', "SUPER + J"),
+    ("workspace_prev", "Go to the previous workspace", "lua", 'hl.dsp.focus({ workspace = "previous" })', "SUPER + TAB"),
+    ("scratchpad", "Toggle the scratchpad workspace", "lua", 'hl.dsp.workspace.toggle_special("scratch")', "SUPER + grave"),
+    ("dock_toggle", "Show / hide the dock", "exec", "~/.config/hypr/scripts/dock.sh toggle", "SUPER + SHIFT + D"),
+    ("screenshot", "Screenshot region", "exec", "~/.config/hypr/scripts/screenshot.sh region", "SUPER + SHIFT + S"),
+    ("screenshot_full", "Screenshot full screen", "exec", "~/.config/hypr/scripts/screenshot.sh full", "Print"),
     ("powermenu", "Power menu", "exec", "~/.config/hypr/scripts/powermenu.sh", "SUPER + SHIFT + E"),
     ("lock", "Lock the screen", "exec", "loginctl lock-session", "SUPER + L"),
 ]
@@ -263,6 +281,14 @@ def _lua_str(text: str) -> str:
     return '"' + text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", " ") + '"'
 
 
+def _lua_value(v) -> str:
+    if isinstance(v, bool):
+        return "true" if v else "false"
+    if isinstance(v, (int, float)):
+        return str(v)
+    return _lua_str(str(v))
+
+
 def write_user_lua(settings: dict | None = None, binds: dict | None = None) -> None:
     """Write ~/.config/hypr/modules/user.lua from the Settings state.
 
@@ -277,47 +303,46 @@ def write_user_lua(settings: dict | None = None, binds: dict | None = None) -> N
     for key in ("gaps_in", "gaps_out", "border_size"):
         if isinstance(s.get(key), (int, float)):
             general[key] = s[key]
+    if s.get("layout") in ("dwindle", "master"):
+        general["layout"] = s["layout"]
     if general:
-        body = ", ".join(f"{k} = {v}" for k, v in general.items())
+        body = ", ".join(f"{k} = {_lua_value(v)}" for k, v in general.items())
         lines.append(f"hl.config({{ general = {{ {body} }} }})")
 
     deco: dict = {}
-    for key in ("rounding", "active_opacity", "inactive_opacity"):
+    for key in ("rounding", "active_opacity", "inactive_opacity", "dim_strength"):
         if isinstance(s.get(key), (int, float)):
             deco[key] = s[key]
-    if isinstance(s.get("shadow_enabled"), bool):
-        deco["shadow"] = {"enabled": s["shadow_enabled"]}
-    blur: dict = {}
-    if isinstance(s.get("blur_enabled"), bool):
-        blur["enabled"] = s["blur_enabled"]
-    for key in ("blur_size", "blur_passes"):
-        if isinstance(s.get(key), (int, float)):
-            blur[key[5:]] = s[key]
-    if blur:
-        deco["blur"] = blur
+    if isinstance(s.get("dim_inactive"), bool):
+        deco["dim_inactive"] = s["dim_inactive"]
     if deco:
-        parts = []
-        for k, v in deco.items():
-            if isinstance(v, dict):
-                inner = ", ".join(f"{ik} = {'true' if iv is True else 'false' if iv is False else iv}" for ik, iv in v.items())
-                parts.append(f"{k} = {{ {inner} }}")
-            else:
-                parts.append(f"{k} = {v}")
-        lines.append(f"hl.config({{ decoration = {{ {', '.join(parts)} }} }})")
+        body = ", ".join(f"{k} = {_lua_value(v)}" for k, v in deco.items())
+        lines.append(f"hl.config({{ decoration = {{ {body} }} }})")
 
     if isinstance(s.get("animations"), bool):
-        lines.append(f"hl.config({{ animations = {{ enabled = {'true' if s['animations'] else 'false'} }} }})")
+        lines.append(f"hl.config({{ animations = {{ enabled = {_lua_value(s['animations'])} }} }})")
+
+    dwindle: dict = {}
+    if isinstance(s.get("dwindle_preserve_split"), bool):
+        dwindle["preserve_split"] = s["dwindle_preserve_split"]
+    if isinstance(s.get("dwindle_smart_split"), bool):
+        dwindle["smart_split"] = s["dwindle_smart_split"]
+    if dwindle:
+        body = ", ".join(f"{k} = {_lua_value(v)}" for k, v in dwindle.items())
+        lines.append(f"hl.config({{ dwindle = {{ {body} }} }})")
+
+    if s.get("master_new_status") in ("master", "inherit"):
+        lines.append(f'hl.config({{ master = {{ new_status = {_lua_str(s["master_new_status"])} }} }})')
+
+    if isinstance(s.get("focus_on_activate"), bool):
+        lines.append(f"hl.config({{ misc = {{ focus_on_activate = {_lua_value(s['focus_on_activate'])} }} }})")
 
     inp = s.get("input") or {}
     if inp:
-        touchpad_keys = {"natural_scroll", "tap-to-click", "disable_while_typing", "scroll_method", "left_handed", "drag_lock"}
-
-        def fmt_value(v):
-            if isinstance(v, bool):
-                return "true" if v else "false"
-            if isinstance(v, (int, float)):
-                return str(v)
-            return _lua_str(str(v))
+        touchpad_keys = {
+            "natural_scroll", "tap-to-click", "disable_while_typing", "scroll_method",
+            "left_handed", "drag_lock", "tap-and-drag", "tap_button_map", "middle_button_emulation",
+        }
 
         def fmt_key(k):
             return k if k.replace("_", "a").isalnum() else f'["{k}"]'
@@ -328,9 +353,9 @@ def write_user_lua(settings: dict | None = None, binds: dict | None = None) -> N
             if v is None or v == "":
                 continue
             if k in touchpad_keys:
-                tp.append(f"{fmt_key(k)} = {fmt_value(v)}")
+                tp.append(f"{fmt_key(k)} = {_lua_value(v)}")
             else:
-                parts.append(f"{fmt_key(k)} = {fmt_value(v)}")
+                parts.append(f"{fmt_key(k)} = {_lua_value(v)}")
         if tp:
             parts.append("touchpad = { " + ", ".join(tp) + " }")
         if parts:
@@ -346,7 +371,7 @@ def write_user_lua(settings: dict | None = None, binds: dict | None = None) -> N
             for key in ("mode", "position", "scale", "transform"):
                 if mon.get(key) not in (None, ""):
                     val = mon[key]
-                    opts.append(f"{key} = {val if isinstance(val, (int, float)) else _lua_str(str(val))}")
+                    opts.append(f"{key} = {_lua_value(val)}")
         lines.append(f"hl.monitor({{ {', '.join(opts)} }})")
 
     defaults = {a[0]: a[4] for a in BIND_ACTIONS}
@@ -472,25 +497,33 @@ def desktop_entries() -> list[dict]:
     return sorted(seen.values(), key=lambda a: a["name"].lower())
 
 
-def launch_entry(entry: dict) -> None:
-    if entry.get("terminal"):
-        cmd = ["kitty"] + clean_exec(entry["exec"])
+def launch_entry(entry: dict) -> bool:
+    """Start a desktop entry. Returns True when a process was started.
+
+    The parsed Exec line is started directly first, so an app opens even when
+    gtk-launch or a desktop database is missing. gtk-launch is the fallback.
+    """
+    cmd = clean_exec(str(entry.get("exec", "")))
+    if cmd:
+        if entry.get("terminal"):
+            cmd = ["kitty"] + cmd
         try:
-            subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-            return
+            subprocess.Popen(
+                cmd,
+                stdout=subprocess.DEVNULL,
+                stderr=subprocess.DEVNULL,
+                stdin=subprocess.DEVNULL,
+                start_new_session=True,
+            )
+            return True
         except OSError:
             pass
     gtk_launch = shutil.which("gtk-launch")
     if gtk_launch:
         res = run([gtk_launch, entry["id"]], timeout=6)
         if res is not None and res.returncode == 0:
-            return
-    cmd = clean_exec(entry["exec"])
-    if cmd:
-        try:
-            subprocess.Popen(cmd, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, start_new_session=True)
-        except OSError:
-            notify("pixaven", f"Could not start {entry['name']}")
+            return True
+    return False
 
 
 def uptime_text() -> str:

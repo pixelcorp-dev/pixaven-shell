@@ -42,7 +42,7 @@ The installer asks for your password once (sudo), then it:
 3. sets up an AUR helper (`paru`, or `yay`) if an AUR package is ever needed,
 4. enables **SDDM** (and disables other display managers), audio and network,
 5. installs the **pixaven SDDM login theme** and makes it the login screen,
-6. builds the theme colors and the wallpaper,
+6. builds the theme colors (the default wallpaper is a bundled real photo),
 7. installs the **Inter** font (UI) next to JetBrainsMono Nerd Font (icons),
 8. links the dotfiles into `~/.config` with Stow, one package per folder (old
    configs move to `~/.config/.pixaven-backup-<date>`),
@@ -54,6 +54,24 @@ starts with the full desktop. No terminal setup is needed.
 
 Options: `bash install.sh --no-reboot`, `bash install.sh --skip-packages`,
 `bash install.sh --dry-run`.
+
+### Update an installed system
+
+```bash
+cd ~/dotfiles
+bash update.sh
+```
+
+`update.sh` gets the newest files (if the folder is a git clone), checks that
+all required packages are installed, and overwrites the installed config with
+the new repo files. It also rebuilds the theme and reloads the running
+desktop. Files from outside pixaven are moved to a backup as before.
+
+If a package is missing, the update stops and tells you which one. Run
+`bash install.sh` first, then `bash update.sh`.
+
+Options: `bash update.sh --no-pull` (use the local repo files, skip git),
+`bash update.sh --dry-run`. Do not run it in fish: type `bash update.sh`.
 
 ---
 
@@ -69,7 +87,7 @@ Options: `bash install.sh --no-reboot`, `bash install.sh --skip-packages`,
 | **Notifications** | SwayNC, frosted cards; `swaync-client -t` opens the control center |
 | **Terminal** | kitty with frosted blur, rounded cursor with a short trail, ligatures, Nerd Font glyphs, **starship** prompt (fish and bash) |
 | **Lock / idle** | hyprlock (frosted glass, big clock) and hypridle (dim, screen off, lock, suspend) |
-| **Login screen** | SDDM with the pixaven QML theme: wallpaper, clock, user, password box |
+| **Login screen** | SDDM with the pixaven QML theme: real photo wallpaper, clock, editable username, password box, session picker (Hyprland preselected) |
 | **Files / screenshots** | Thunar with archive support, `grim` + `slurp` screenshots to `~/Pictures/Screenshots` with a toast |
 | **Logo + banner** | Pixel-art mark (terminal window, moon, stars, hills) drawn from one pixel grid: `logos/pixaven-logo.svg/.png`, `logos/pixaven-banner.svg/.png`. It is the launcher sidebar logo, the dock launcher icon (installed as icon `pixaven`), the preview brand mark, the SDDM card banner, and the **fastfetch logo** |
 | **Live preview** | `node preview/server.mjs` → a browser render of the desktop, launcher and lock screen that reloads when you edit the theme |
@@ -133,28 +151,45 @@ packages from `install.sh` to get the real launcher.
 A normal, searchable settings window. Categories on the left, search bar on top,
 changes apply instantly and are saved for the next login.
 
-- **Appearance**: accent color (6 presets, applied to every app), gaps, corner
-  radius, border width, active/inactive opacity, animations on/off, shadows
-  on/off, redraw wallpaper.
+- **System** (live dashboard, refreshed every 2 s): CPU model, load and
+  temperature; GPU model, load, temperature and VRAM; RAM and swap; disk
+  usage; battery level, charging state and power draw; uptime, kernel, host
+  and Hyprland version. Quick buttons: lock screen, power menu, launcher.
+- **Appearance**: accent color (6 presets), every palette color as a custom
+  hex value, gaps, corner radius, border width, active/inactive opacity,
+  animations on/off, full blur controls (enabled, style, size, passes,
+  vibrancy, noise, contrast, brightness, popups), shadow controls (enabled,
+  size, offset, opacity), reload wallpaper.
+- **Top bar**: height, opacity, corner radius, margin from the screen edge,
+  spacing, text size, border width, show/hide and restart Waybar.
+- **Dock**: auto-hide, icon size, opacity, corner radius, bottom margin,
+  pinned apps list with unpin buttons, show/hide, test launcher, restart dock.
+- **Launcher & notifications**: launcher width, height, sidebar width,
+  opacity and corner radius; notification width, opacity and corner radius.
+- **Terminal**: font size, opacity, blur and padding for kitty, reload
+  terminals.
 - **Display**: for each monitor: on/off, resolution + refresh rate, scale
   (auto, 100–200%), rotation, X/Y position, reset one monitor, auto layout.
   This replaces HyprMod-style tools.
-- **Input**: keyboard layout, repeat rate, repeat delay, mouse speed, mouse
-  acceleration (adaptive/flat), follow-mouse mode, touchpad natural scroll,
-  tap-to-click, ignore while typing, left-handed mouse.
-- **Keybinds**: change or reset the keys for 13 common actions (press the new
+- **Input**: keyboard layout, variant, options, numlock at login, repeat rate,
+  repeat delay, mouse speed, mouse acceleration (adaptive/flat), follow-mouse
+  mode, scroll speed, touchpad natural scroll, tap-to-click, tap-and-drag,
+  scroll method, ignore while typing, left-handed mouse.
+- **Windows**: tiling layout (dwindle / master), preserve split, smart split,
+  master new-window position, focus new windows, dim inactive windows and dim
+  strength.
+- **Keybinds**: change or reset the keys for 22 common actions (press the new
   combo in a small capture dialog).
-- **Dock**: auto-hide, icon size, pinned apps list with unpin buttons, test
-  launcher, restart dock.
 - **About**: OS, Hyprland version, theme, dotfiles path, reload Hyprland,
   restart Waybar, recompile theme, reset all overrides.
 
 Settings writes `~/.config/hypr/modules/user.lua` (loaded last by
 `hyprland.lua`), `~/.config/pixaven/settings.json`, `keybinds.json` and
-`dock.env`. Theme color changes edit `theme/theme.json` and run
-`node theme/apply.mjs`. Runtime commands use the Hyprland 0.57 Lua form
-(`hyprctl eval` / `hyprctl dispatch 'hl.dsp...'`); the old `hyprctl keyword`
-does not work with Lua configs.
+`dock.env`. Theme changes (colors, blur, shadows, bar, dock, launcher,
+notifications, terminal) edit `theme/theme.json` and run `node theme/apply.mjs`,
+then reload Hyprland, Waybar, the dock, SwayNC and kitty. Runtime commands use
+the Hyprland 0.57 Lua form (`hyprctl eval` / `hyprctl dispatch 'hl.dsp...'`);
+the old `hyprctl keyword` does not work with Lua configs.
 
 ---
 
@@ -196,13 +231,18 @@ blur, bar, dock, terminal, launcher sizes, font). Run:
 
 ```bash
 node theme/apply.mjs      # compile colors + sizes into every app's files
-node theme/wallpaper.mjs  # redraw the calm dawn wallpaper from the palette
 ```
 
+The default wallpaper is a bundled real photograph (CC0): sunrise over Aoraki /
+Mount Cook, New Zealand, by Daderot on Wikimedia Commons. See
+`hypr/wallpapers/CREDITS.md`. The wallpaper is not generated from the palette.
+
 Generated files (do not edit by hand): `hypr/modules/palette.lua`,
-`hypr/hyprlock.conf`, `waybar/colors.css`, `swaync/colors.css`,
-`nwg-dock-hyprland/colors.css`, `kitty/theme.conf`, `rofi/colors.rasi`,
-`pixaven/theme.css`, `sddm/theme/theme.conf`.
+`hypr/hyprlock.conf`, `waybar/colors.css`, `waybar/style.css`,
+`waybar/config.jsonc`, `swaync/colors.css`, `swaync/style.css`,
+`swaync/config.json`, `nwg-dock-hyprland/colors.css`,
+`nwg-dock-hyprland/style.css`, `kitty/theme.conf`, `rofi/colors.rasi`,
+`pixaven/theme.css`, `sddm/theme/theme.conf`. Edit the matching `.tpl` files.
 
 ## Live preview (browser)
 
@@ -214,7 +254,7 @@ node preview/server.mjs        # http://localhost:3000
 ```
 
 It reads `theme/theme.json`, `waybar/config.jsonc` and
-`hypr/wallpapers/pixaven.png`, renders the desktop (Waybar, desktop windows,
+`hypr/wallpapers/pixaven.jpg`, renders the desktop (Waybar, desktop windows,
 dock, toasts), the launcher (sidebar + sidebar facts + toolbar, real app icons
 from Simple Icons in `preview/public/icons.js`, context menu demo) and the lock
 screen in a 1280x720 stage, and reloads by itself when you edit the theme or
@@ -230,24 +270,28 @@ hypr/                 Hyprland 0.57 Lua config + scripts
   modules/            palette (generated), env, monitors, look, keybinds, rules, autostart, user
   scripts/            launcher.sh, settings.sh, dock.sh, window.sh, screenshot.sh, powermenu.sh, polkit.sh
   hyprlock.conf.tpl   template -> hyprlock.conf
-  hypridle.conf, hyprpaper.conf, wallpapers/pixaven.png
+  hypridle.conf, hyprpaper.conf, wallpapers/pixaven.jpg (+ CREDITS.md)
 waybar/               config.jsonc, style.css, colors.css (generated)
 swaync/               config.json, style.css, colors.css (generated)
 nwg-dock-hyprland/    style.css, colors.css (generated)   [Stow package for ~/.config/nwg-dock-hyprland]
 pixaven/              lib.py, launcher.py, settings.py, theme.css.tpl/.css   [~/.config/pixaven]
 kitty/                kitty.conf, theme.conf (generated)
 rofi/                 config.rasi, theme.rasi, launcher.rasi.tpl, colors.rasi (generated)
-sddm/theme/           Main.qml, theme.conf(.tpl), metadata.desktop, background.png, banner.svg
+sddm/theme/           Main.qml, theme.conf(.tpl), metadata.desktop, background.jpg, banner.svg
 starship/             starship.toml        [~/.config/starship.toml]
 fish/                 config.fish          [~/.config/fish/config.fish]
 fastfetch/            config.jsonc (pixaven ASCII logo + info modules) [~/.config/fastfetch/config.jsonc]
 logos/                pixaven-logo.svg/.png, pixaven-banner.svg/.png, pixaven-mono.svg
 applications/         pixaven-settings.desktop, pixaven-launcher.desktop
 fonts/                Inter (OFL)
-theme/                theme.json, apply.mjs, wallpaper.mjs
+theme/                theme.json, apply.mjs
 preview/              server.mjs + public/ (live preview, not stowed)
 install.sh            one-command installer
+update.sh             apply new changes to an installed system
 ```
+
+`bash update.sh` needs the repo for the same reason: it re-links the files,
+rebuilds the theme and refreshes the SDDM login theme.
 
 Stow packages: `hypr waybar kitty rofi swaync nwg-dock-hyprland pixaven
 starship fish fastfetch`. Each package is stowed into its own folder under
@@ -273,12 +317,12 @@ so the dock launcher button and the app menu use it.
 - Built and checked in a cloud VM without Wayland, systemd, SDDM, GTK 4 or
   Hyprland. Lua modules pass a Lua harness with a mock `hl` (132 calls), all
   bash scripts pass `bash -n`, Python files pass `py_compile`, JS passes
-  `node --check`, TOML/JSON parse, the theme compiler and wallpaper generator
-  ran, and the live preview was rendered in a browser with no console errors.
+  `node --check`, TOML/JSON parse, the theme compiler ran, and the live preview
+  was rendered in a browser with no console errors.
 - Not run here: real Hyprland session, nwg-dock-hyprland, the GTK launcher and
   Settings windows, SDDM QML theme, starship prompt, `install.sh` package
   step. If something on your machine looks different, tell me and I will fix it.
 - Minimize is the Hyprland special-workspace pattern (no true taskbar API).
 - Rofi fallback cannot pin apps with right-click; the GTK launcher can.
 - The repo folder (for example `~/dotfiles`) must stay in place: Settings uses
-  it to recompile colors and redraw the wallpaper.
+  it to recompile colors and reload the wallpaper.

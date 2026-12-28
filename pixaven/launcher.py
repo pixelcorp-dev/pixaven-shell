@@ -15,10 +15,21 @@ from __future__ import annotations
 
 import datetime
 import sys
+from ctypes import CDLL
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import lib as pv  # noqa: E402
+
+# gtk4-layer-shell must be loaded before libwayland-client (which GTK loads
+# when `gi` is imported). Without this, the launcher becomes a normal window
+# in the dock instead of a Wayland layer-shell overlay.
+for _lib in ("libgtk4-layer-shell.so.0", "libgtk4-layer-shell.so"):
+    try:
+        CDLL(_lib, mode=2)  # RTLD_GLOBAL
+        break
+    except OSError:
+        continue
 
 import gi  # noqa: E402
 
@@ -32,6 +43,13 @@ try:
     from gi.repository import Gtk4LayerShell as LayerShell  # noqa: E402
 except (ValueError, ImportError):
     LayerShell = None
+
+if LayerShell is not None:
+    try:
+        if not LayerShell.is_supported():
+            LayerShell = None
+    except Exception:
+        LayerShell = None
 
 SWATCH_KEYS = ["accent", "accent2", "sky", "teal", "green", "yellow", "peach", "pink", "red", "text"]
 
@@ -89,13 +107,29 @@ class LauncherWindow(Gtk.Window):
         self.row_apps: dict[Gtk.ListBoxRow, dict] = {}
         self.rows: list[Gtk.ListBoxRow] = []
 
+        # The card size is the same for the layer-shell overlay and the plain
+        # window fallback. It comes from theme.json -> launcher so Settings can
+        # change it.
+        launch_theme = self.theme.get("launcher", {}) if isinstance(self.theme, dict) else {}
+        self.width = int(launch_theme.get("width", 820))
+        self.height = int(launch_theme.get("height", 560))
+        self.sidebar_width = int(launch_theme.get("sidebar", 240))
+        self.set_default_size(self.width, self.height)
+
         if LayerShell is not None:
+            # No anchors: the Wayland layer-shell protocol centers the surface.
             LayerShell.init_for_window(self)
             LayerShell.set_namespace(self, "pixaven-launcher")
             LayerShell.set_layer(self, LayerShell.Layer.OVERLAY)
             LayerShell.set_keyboard_mode(self, LayerShell.KeyboardMode.EXCLUSIVE)
+            try:
+                LayerShell.set_exclusive_zone(self, -1)  # ignore bar and dock
+            except (AttributeError, GLib.Error):
+                pass
         else:
-            self.set_default_size(820, 560)
+            # launcher.sh falls back to rofi when layer shell is missing. This
+            # path only runs when launcher.py is started by hand.
+            self.set_title("pixaven-launcher")
 
         self.connect("close-request", self.on_close)
         self.build()
@@ -122,7 +156,7 @@ class LauncherWindow(Gtk.Window):
     def build_sidebar(self) -> Gtk.Widget:
         side = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
         side.add_css_class("sidebar")
-        side.set_size_request(240, -1)
+        side.set_size_request(self.sidebar_width, -1)
 
         # pixaven logo (pixel-art terminal, moon and hills) + OS name
         logo = None
@@ -239,7 +273,7 @@ class LauncherWindow(Gtk.Window):
     def build_main(self) -> Gtk.Widget:
         main = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=10)
         main.add_css_class("main-col")
-        main.set_size_request(560, 520)
+        main.set_size_request(max(320, self.width - self.sidebar_width - 20), max(240, self.height - 40))
 
         self.search = Gtk.SearchEntry()
         self.search.add_css_class("search-entry")
@@ -353,8 +387,12 @@ class LauncherWindow(Gtk.Window):
     # ----------------------------------------------------------- actions
 
     def launch_app(self, app: dict) -> None:
+        # Start the app before the window closes. closing quits the Gtk app, so
+        # a delayed timeout here would never run.
+        ok = pv.launch_entry(app)
+        if not ok:
+            pv.notify("pixaven", f"Could not start {app['name']}")
         self.close()
-        GLib.timeout_add(60, lambda: (pv.launch_entry(app), False)[1])
 
     def launch_selected(self) -> None:
         row = self.listbox.get_selected_row()

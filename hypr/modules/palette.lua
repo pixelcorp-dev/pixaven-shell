@@ -33,6 +33,7 @@ P.ui = {
     active_opacity = 1,
     inactive_opacity = 0.96,
     shadow = {
+        enabled = true,
         range = 22,
         render_power = 3,
         offset_x = 0,

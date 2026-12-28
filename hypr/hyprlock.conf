@@ -5,7 +5,7 @@
 
 background {
     monitor =
-    path = ~/.config/hypr/wallpapers/pixaven.png
+    path = ~/.config/hypr/wallpapers/pixaven.jpg
     blur_passes = 3
     blur_size = 6
     noise = 0.02

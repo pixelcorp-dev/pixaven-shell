@@ -15,9 +15,9 @@
 /* ---------------------------------------------------- control center */
 
 .control-center {
-    background: alpha(@base, 0.84);
+    background: alpha(@base, 0.86);
     border: 1px solid alpha(@text, 0.12);
-    border-radius: 18px;
+    border-radius: 14px;
     padding: 14px;
     color: @text;
 }

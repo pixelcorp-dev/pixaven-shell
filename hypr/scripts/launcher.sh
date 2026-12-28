@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
 # pixaven launcher (SUPER + R, or click the launcher button on the dock).
 #
-# Primary launcher: `pixaven/launcher.py` (GTK 4). It has a left sidebar with
-# the OS logo, OS name, user, host, theme, clock, date and uptime, a search
-# bar above ONE app list with real app icons, and right-click on an app to
-# pin or unpin it on the dock.
+# Primary launcher: `pixaven/launcher.py` (GTK 4 + gtk4-layer-shell). It runs
+# as an overlay on the OVERLAY layer, so it does not appear in the dock. It has
+# a left sidebar with the OS logo, OS name, user, host, theme, clock, date and
+# uptime, a search bar above ONE app list with real app icons, and right-click
+# on an app to pin or unpin it on the dock.
 #
-# Fallback launcher: rofi (rofi/launcher.rasi.tpl, same sidebar layout) when
-# Python GTK 4 is missing. `bash install.sh` installs Python GTK 4.
+# Fallback launcher: rofi (rofi/launcher.rasi.tpl, same sidebar layout), which
+# is also an overlay, when Python GTK 4 or gtk4-layer-shell is missing.
+# `bash install.sh` installs Python GTK 4 and gtk4-layer-shell.
 #
 #   launcher.sh            open the launcher
 #   launcher.sh --rofi     force the rofi launcher
@@ -23,8 +25,29 @@ OUT="${XDG_RUNTIME_DIR:-/tmp}/pixaven-rofi-${UID:-$(id -u)}.rasi"
 GTK_APP="$CONFIG_DIR/pixaven/launcher.py"
 
 # ---------------------------------------------------------- primary launcher
+# Only use the GTK launcher when GTK 4 AND layer shell work. Without layer
+# shell it would open as a normal window that shows up in the dock; rofi
+# (below) is always an overlay.
+layer_shell_ok() {
+    python3 - <<'PY' >/dev/null 2>&1
+import sys
+from ctypes import CDLL
+for name in ("libgtk4-layer-shell.so.0", "libgtk4-layer-shell.so"):
+    try:
+        CDLL(name, mode=2)
+        break
+    except OSError:
+        continue
+import gi
+
+gi.require_version("Gtk", "4.0")
+gi.require_version("Gtk4LayerShell", "1.0")
+from gi.repository import Gtk, Gtk4LayerShell
+sys.exit(0 if Gtk4LayerShell.is_supported() else 1)
+PY
+}
 if [ "${1:-}" != "--rofi" ] && [ "${1:-}" != "--print" ] && [ -f "$GTK_APP" ]; then
-    if python3 -c 'import gi; gi.require_version("Gtk", "4.0"); from gi.repository import Gtk' >/dev/null 2>&1; then
+    if layer_shell_ok; then
         exec python3 "$GTK_APP" "$@"
     fi
 fi

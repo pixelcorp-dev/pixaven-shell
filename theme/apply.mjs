@@ -179,6 +179,9 @@ out(
 );
 
 // ---------------------------------------------------------------- templates
+function lookup(path) {
+  return path.split(".").reduce((o, k) => (o && typeof o === "object" ? o[k] : undefined), theme);
+}
 function render(template) {
   return template.replace(/\{\{([^}]+)\}\}/g, (_, raw) => {
     const expr = raw.trim();
@@ -186,10 +189,16 @@ function render(template) {
     const [fn, key, arg] = expr.split(":");
     if (fn === "hex") return hex6(key);
     if (fn === "rgb") return rgb(key).join(", ");
-    if (fn === "rgba") return rgba(key, arg);
+    if (fn === "rgba") {
+      // {{rgba:base:0.86}} or {{rgba:base:launcher.opacity}} (read alpha from theme.json)
+      const alpha = arg && arg.includes(".") && !/^[0-9.]+$/.test(arg) ? lookup(arg) : arg;
+      if (alpha === undefined || alpha === null) return fail(expr);
+      return rgba(key, alpha);
+    }
     if (fn === "num") {
-      const [a, b] = key.split(".");
-      return String(b ? theme[a][b] : theme[a]);
+      const value = lookup(key);
+      if (value === undefined || value === null) fail(expr);
+      return String(value);
     }
     return fail(expr);
   });
@@ -207,6 +216,11 @@ function template(rel, target) {
 template("hypr/hyprlock.conf.tpl", "hypr/hyprlock.conf");
 template("sddm/theme/theme.conf.tpl", "sddm/theme/theme.conf");
 template("pixaven/theme.css.tpl", "pixaven/theme.css");
+template("waybar/style.css.tpl", "waybar/style.css");
+template("waybar/config.jsonc.tpl", "waybar/config.jsonc");
+template("nwg-dock-hyprland/style.css.tpl", "nwg-dock-hyprland/style.css");
+template("swaync/style.css.tpl", "swaync/style.css");
+template("swaync/config.json.tpl", "swaync/config.json");
 
 // ---------------------------------------------------------------- logo + banner
 const palHex = Object.fromEntries(Object.keys(p).map((k) => [k, `#${hex6(k)}`]));

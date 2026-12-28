@@ -2,7 +2,7 @@
 # GENERATED from sddm/theme/theme.conf.tpl + theme/theme.json.
 # Edit the .tpl file, then run `node theme/apply.mjs`.
 [General]
-background=background.png
+background=background.jpg
 accent={{#accent}}
 fg={{#text}}
 dim={{#subtext}}

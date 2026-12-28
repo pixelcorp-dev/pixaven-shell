@@ -33,7 +33,7 @@ hl.config({
         dim_special = 0.3, -- dim the desktop behind a special workspace
 
         shadow = {
-            enabled = true,
+            enabled = shadow.enabled,
             range = shadow.range,
             render_power = shadow.render_power,
             offset = { shadow.offset_x or 0, shadow.offset_y },
@@ -83,7 +83,6 @@ hl.config({
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
         focus_on_activate = true,
-        vfr = true, -- only redraw when something changes (saves battery)
     },
 
     input = {

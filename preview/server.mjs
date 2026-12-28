@@ -93,7 +93,7 @@ async function buildState() {
   const [themeRaw, waybarRaw, wpStat] = await Promise.all([
     readFile(join(ROOT, "theme/theme.json"), "utf8"),
     readFile(join(ROOT, "waybar/config.jsonc"), "utf8").catch(() => "{}"),
-    stat(join(ROOT, "hypr/wallpapers/pixaven.png")).catch(() => null),
+    stat(join(ROOT, "hypr/wallpapers/pixaven.jpg")).catch(() => null),
   ]);
   const theme = JSON.parse(themeRaw);
   let waybar = {};
@@ -115,7 +115,7 @@ async function buildState() {
       clockFormatAlt: waybar.clock?.["format-alt"] ?? "{:%a %d %b  %H:%M}",
     },
     waybarError,
-    wallpaper: `/wallpapers/pixaven.png?v=${wpVersion}`,
+    wallpaper: `/wallpapers/pixaven.jpg?v=${wpVersion}`,
     lastChange,
     history: history.slice(-10).reverse(),
   };

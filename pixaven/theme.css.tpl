@@ -5,9 +5,9 @@
 /* ------------------------------------------------------------ launcher */
 
 .launcher {
-    background-color: {{rgba:base:0.88}};
+    background-color: {{rgba:base:launcher.opacity}};
     border: 1px solid {{rgba:text:0.16}};
-    border-radius: 20px;
+    border-radius: {{num:launcher.radius}}px;
     color: {{#text}};
     font-family: Inter;
     box-shadow: 0 18px 48px {{rgba:crust:0.55}};
@@ -15,8 +15,8 @@
 
 .sidebar {
     background-color: {{rgba:mantle:0.55}};
-    border-top-left-radius: 20px;
-    border-bottom-left-radius: 20px;
+    border-top-left-radius: {{num:launcher.radius}}px;
+    border-bottom-left-radius: {{num:launcher.radius}}px;
     border-right: 1px solid {{rgba:text:0.10}};
     padding: 22px 18px 18px 18px;
 }

@@ -226,7 +226,7 @@ step "Installing the frosted-glass SDDM login theme"
 SDDM_THEMES="/usr/share/sddm/themes"
 join_sddm() {
     $SUDO mkdir -p "$SDDM_THEMES/pixaven"
-    for f in Main.qml metadata.desktop theme.conf background.png banner.svg; do
+    for f in Main.qml metadata.desktop theme.conf background.jpg banner.svg; do
         [ -f "$REPO/sddm/theme/$f" ] && $SUDO cp -f "$REPO/sddm/theme/$f" "$SDDM_THEMES/pixaven/$f"
     done
 }
@@ -248,21 +248,15 @@ fi
 ok "SDDM theme 'pixaven' is the login screen"
 
 # ------------------------------------------------------------ 6. build the theme
-step "Building the theme and the wallpaper"
-if [ -f "$REPO/sddm/theme/background.png" ]; then
-    run $SUDO cp -f "$REPO/sddm/theme/background.png" "$SDDM_THEMES/pixaven/background.png" || true
+step "Building the theme colors"
+# The wallpaper is a bundled real photograph (CC0, see hypr/wallpapers/CREDITS.md).
+if [ -f "$REPO/sddm/theme/background.jpg" ]; then
+    run $SUDO cp -f "$REPO/sddm/theme/background.jpg" "$SDDM_THEMES/pixaven/background.jpg" || true
 fi
 if command -v node >/dev/null 2>&1; then
     run node "$REPO/theme/apply.mjs"
-    if [ ! -f "$REPO/hypr/wallpapers/pixaven.png" ]; then
-        run node "$REPO/theme/wallpaper.mjs"
-    fi
-    if [ "$DRY" = 1 ] || [ ! -f "$REPO/sddm/theme/background.png" ]; then
-        run node "$REPO/theme/wallpaper.mjs"
-    fi
-    # theme.conf and background.png may be new after the compile: copy again
+    # theme.conf may be new after the compile: copy it again
     $SUDO cp -f "$REPO/sddm/theme/theme.conf" "$SDDM_THEMES/pixaven/theme.conf" 2>/dev/null || true
-    [ -f "$REPO/sddm/theme/background.png" ] && $SUDO cp -f "$REPO/sddm/theme/background.png" "$SDDM_THEMES/pixaven/background.png" 2>/dev/null || true
     ok "Theme files generated from theme/theme.json"
 else
     warn "node was not found, using the files already generated in the repo"
@@ -275,7 +269,14 @@ if [ -d "$REPO/fonts" ] && ls "$REPO"/fonts/*.ttf >/dev/null 2>&1; then
     run mkdir -p "$FONT_DIR"
     run cp -f "$REPO"/fonts/*.ttf "$FONT_DIR"/
     command -v fc-cache >/dev/null 2>&1 && run fc-cache -f "$FONT_DIR" >/dev/null 2>&1 || true
-    ok "Fonts copied to $FONT_DIR"
+    # SDDM runs as its own user and cannot read ~/.local/share/fonts, so also
+    # install Inter system-wide for the login screen.
+    run $SUDO mkdir -p /usr/local/share/fonts/pixaven
+    for f in "$REPO"/fonts/*.ttf; do
+        run $SUDO cp -f "$f" /usr/local/share/fonts/pixaven/
+    done
+    command -v fc-cache >/dev/null 2>&1 && run $SUDO fc-cache -f /usr/local/share/fonts/pixaven >/dev/null 2>&1 || true
+    ok "Fonts copied to $FONT_DIR (and /usr/local/share/fonts/pixaven for SDDM)"
 fi
 
 # ------------------------------------------------------------ 8. link dotfiles

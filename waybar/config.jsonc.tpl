@@ -1,0 +1,103 @@
+// Pixelated Heaven · Waybar. One transparent bar; every module is a square pixel block.
+// Docs: https://github.com/Alexays/Waybar/wiki
+// The preview reads "height" and the three module lists from this file.
+{
+    "layer": "top",
+    "position": "top",
+    "height": {{num:bar.height}},
+    "spacing": {{num:bar.gap}},
+    "margin-top": {{num:bar.margin}},
+    "margin-bottom": 0,
+    "margin-left": {{num:bar.margin}},
+    "margin-right": {{num:bar.margin}},
+
+    "modules-left": ["custom/launcher", "hyprland/workspaces", "hyprland/window"],
+    "modules-center": ["clock"],
+    "modules-right": ["cpu", "memory", "network", "pulseaudio", "battery", "custom/power"],
+
+    "custom/launcher": {
+        "format": "",
+        "tooltip-format": "Applications · SUPER + R",
+        "on-click": "~/.config/hypr/scripts/launcher.sh"
+    },
+
+    "hyprland/workspaces": {
+        "format": "{name}",
+        "on-click": "activate",
+        "all-outputs": true,
+        "active-only": false,
+        "persistent-workspaces": { "*": 5 },
+        "sort-by": "number"
+    },
+
+    "hyprland/window": {
+        "format": "{}",
+        "max-length": 44,
+        "separate-outputs": false,
+        "tooltip": false
+    },
+
+    "clock": {
+        "format": "{:%H:%M}",
+        "format-alt": "{:%a %d %b  %H:%M}",
+        "tooltip-format": "<tt><small>{calendar}</small></tt>",
+        "calendar": {
+            "mode": "month",
+            "on-scroll": 1,
+            "format": {
+                "months": "<span color='#9aa8c7'><b>{}</b></span>",
+                "today": "<span color='#7aa2f7'><b>{}</b></span>"
+            }
+        }
+    },
+
+    "cpu": {
+        "interval": 3,
+        "format": "  {usage}%",
+        "tooltip": false
+    },
+
+    "memory": {
+        "interval": 5,
+        "format": "  {percentage}%",
+        "tooltip": false
+    },
+
+    "network": {
+        "interval": 5,
+        "format-wifi": "  {essid}",
+        "format-ethernet": "󰈀  {ifname}",
+        "format-disconnected": "  offline",
+        "tooltip-format-wifi": "{ipaddr} · {signalStrength}%",
+        "tooltip-format-ethernet": "{ipaddr}",
+        "tooltip-format-disconnected": "No network",
+        "on-click": "nm-connection-editor"
+    },
+
+    "pulseaudio": {
+        "format": "{icon}  {volume}%",
+        "format-muted": "  muted",
+        "format-icons": { "default": ["", "", ""] },
+        "tooltip-format": "{desc}",
+        "on-click": "pavucontrol",
+        "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+        "scroll-step": 5
+    },
+
+    "battery": {
+        "interval": 30,
+        "format": "{icon}  {capacity}%",
+        "format-icons": {
+            "charging": "",
+            "default": ["", "", "", "", ""]
+        },
+        "states": { "warning": 25, "critical": 10 },
+        "tooltip-format": "{timeTo} · {power:.1f} W"
+    },
+
+    "custom/power": {
+        "format": "⏻",
+        "tooltip-format": "Power menu · SUPER + SHIFT + E",
+        "on-click": "~/.config/hypr/scripts/powermenu.sh"
+    }
+}
