@@ -1,85 +1,76 @@
-# PIXAVEN — Pixelated Heaven
-# Minimal Starship Prompt
+"$schema" = "https://starship.rs/config-schema.json"
 
 add_newline = true
-
-format = """
-[╭─](#77736c)\
-$os\
-[│](#77736c) \
-$directory\
-$git_branch\
-$git_status\
-[│](#77736c) \
-$cmd_duration\
-[─╮](#77736c)
-[╰─](#77736c)\
-$character\
-[─╯](#77736c) """
-
+scan_timeout = 10
 palette = "pixaven"
 
-[palettes.pixaven]
-ivory = "#E8E1D5"
-muted = "#A9A39A"
-stone = "#77736C"
-soft = "#C6BEB0"
-warning = "#C2A99A"
+# Prompt order: pixel logo -> OS logo -> directory path -> command duration -> input arrow
+format = """
+[▛▜](bold pix_cyan)[▙▟](bold pix_pink) [Pixaven](bold pix_gold) \
+$os\
+$directory\
+$cmd_duration\
+$line_break\
+$character"""
 
-# OS logo only
+[palettes.pixaven]
+pix_cyan = "#5ce1e6"
+pix_pink = "#ff66c4"
+pix_gold = "#ffe066"
+pix_mint = "#7bf1a8"
+pix_red = "#ff5c77"
+pix_muted = "#6e7681"
+
 [os]
 disabled = false
-format = "[$symbol](bold ivory) "
-style = "ivory"
+format = "[$symbol]($style)"
+style = "bold pix_pink"
 
 [os.symbols]
-Arch = ""
-CachyOS = ""
-EndeavourOS = ""
-Manjaro = ""
-Ubuntu = "󰕈"
-Debian = "󰣚"
-Fedora = "󰣛"
-NixOS = ""
-Linux = ""
+# Both Arch and CachyOS use the Arch logo
+Arch = " "
+CachyOS = " "
+Debian = " "
+Ubuntu = " "
+Alpine = " "
+Artix = " "
+CentOS = " "
+EndeavourOS = " "
+Fedora = " "
+Garuda = " "
+Gentoo = " "
+Kali = " "
+Linux = " "
+Manjaro = " "
+Mint = " "
+NixOS = " "
+Nobara = " "
+openSUSE = " "
+Pop = " "
+Raspbian = " "
+Redhat = "   "
+RedHatEnterprise = "   "
+RockyLinux = " "
+SUSE = " "
+Void = " "
+Zorin = " "
+Unknown = " "
 
-# Current directory
 [directory]
-style = "bold ivory"
-format = "[$path]($style) "
-truncation_length = 3
+format = "[░▒▓](pix_muted) [$path]($style)[$read_only]($read_only_style) "
+style = "bold pix_cyan"
+truncation_length = 4
 truncate_to_repo = false
-truncation_symbol = "…/"
-read_only = " "
+use_logical_path = true
+read_only = " [RO]"
+read_only_style = "bold pix_red"
 
-# Git branch
-[git_branch]
-symbol = " "
-style = "soft"
-format = "[$symbol$branch]($style) "
-
-# Git status
-[git_status]
-style = "warning"
-format = "[$all_status$ahead_behind]($style) "
-conflicted = "!"
-ahead = "⇡"
-behind = "⇣"
-diverged = "⇕"
-untracked = "?"
-modified = "~"
-staged = "+"
-renamed = "»"
-deleted = "✕"
-
-# Previous command execution time
 [cmd_duration]
-min_time = 0
+min_time = 250
 show_milliseconds = true
-style = "muted"
-format = "[󱎫 $duration]($style) "
+format = "took [$duration]($style) "
+style = "bold pix_gold"
 
-# Prompt symbol
 [character]
-success_symbol = "[✦](bold ivory)"
-error_symbol = "[✧](bold warning)"
+success_symbol = "[▸](bold pix_mint)"
+error_symbol = "[▸](bold pix_red)"
