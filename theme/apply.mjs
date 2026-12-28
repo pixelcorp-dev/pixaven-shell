@@ -195,6 +195,23 @@ function render(template) {
       if (alpha === undefined || alpha === null) return fail(expr);
       return rgba(key, alpha);
     }
+    if (fn === "hexa") {
+      // {{hexa:key:alpha}} -> rrggbbaa without # (e.g. f0f2f88c)
+      // alpha can be a number (0-1) or a theme key with alpha value
+      let alphaNum;
+      if (arg) {
+        if (/^[0-9.]+$/.test(arg)) {
+          alphaNum = parseFloat(arg);
+        } else {
+          alphaNum = lookup(arg);
+        }
+      } else {
+        alphaNum = 1;
+      }
+      if (alphaNum === undefined || alphaNum === null) return fail(expr);
+      const a = Math.round(alphaNum * 255);
+      return hex6(key) + a.toString(16).padStart(2, "0");
+    }
     if (fn === "num") {
       const value = lookup(key);
       if (value === undefined || value === null) fail(expr);

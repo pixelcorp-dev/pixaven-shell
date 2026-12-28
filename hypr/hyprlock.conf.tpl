@@ -72,7 +72,7 @@ input-field {
     fail_color = {{#red}}
     fail_text = <i>Wrong password</i>
     capslock_color = {{#yellow}}
-    placeholder_text = <span foreground="{{rgba:text:0.55}}">Enter password</span>
+    placeholder_text = <span foreground="##{{hexa:text:0.55}}">Enter password</span>
     shadow_passes = 3
     shadow_size = 12
     shadow_color = {{rgba:crust:0.4}}
