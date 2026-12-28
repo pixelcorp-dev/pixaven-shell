@@ -156,7 +156,7 @@ window.quick-window {
     color: {{rgba:text:0.45}};
 }
 
-.popover menu {
+.popover {
     background-color: {{#mantle}};
     color: {{#text}};
     border: 1px solid {{rgba:text:0.14}};
@@ -164,14 +164,17 @@ window.quick-window {
     padding: 6px;
 }
 
-.popover modelbutton {
+.popover button {
+    background-color: transparent;
+    color: {{#text}};
     padding: 7px 12px;
     border-radius: 8px;
-    color: {{#text}};
+    border: none;
     font-size: 13px;
+    box-shadow: none;
 }
 
-.popover modelbutton:hover {
+.popover button:hover {
     background-color: {{rgba:text:0.12}};
 }
 

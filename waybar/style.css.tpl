@@ -121,14 +121,43 @@ tooltip label {
 /* status */
 #cpu,
 #memory,
-#network,
-#bluetooth,
-#pulseaudio,
-#battery {
+#pulseaudio {
     padding: 0 10px;
     color: @subtext;
     font-size: 13px;
     min-width: 22px;
+}
+
+/* big pill for wifi + bluetooth + battery with sub-pills inside */
+#group\/wlan {
+    background: alpha(@base, {{num:bar.opacity}});
+    border: {{num:bar.border}}px solid alpha(@text, 0.12);
+    border-radius: {{num:bar.radius}}px;
+    box-shadow: 0 6px 16px alpha(@crust, 0.35);
+    margin: {{num:bar.gap}}px 4px;
+    padding: 0 2px;
+    color: @text;
+}
+
+#group\/wlan #network,
+#group\/wlan #bluetooth,
+#group\/wlan #battery {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    margin: 0 2px;
+    padding: 0 8px;
+    color: @subtext;
+    font-size: 13px;
+    min-width: 18px;
+    border-radius: {{num:bar.radius}}px;
+}
+
+#group\/wlan #network:hover,
+#group\/wlan #bluetooth:hover,
+#group\/wlan #battery:hover {
+    color: @text;
+    background: alpha(@text, 0.14);
 }
 
 #cpu:hover,

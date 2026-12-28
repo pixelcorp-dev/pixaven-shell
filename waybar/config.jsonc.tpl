@@ -13,7 +13,7 @@
 
     "modules-left": ["hyprland/workspaces", "hyprland/window"],
     "modules-center": ["clock"],
-    "modules-right": ["cpu", "memory", "group/wlan", "pulseaudio", "custom/win-min", "custom/win-max", "custom/win-close", "custom/power"],
+    "modules-right": ["cpu", "group/wlan", "pulseaudio", "custom/win-min", "custom/win-max", "custom/win-close", "custom/power"],
 
     "hyprland/workspaces": {
         "format": "{name}",
@@ -48,12 +48,6 @@
     "cpu": {
         "interval": 3,
         "format": "  {usage}%",
-        "tooltip": false
-    },
-
-    "memory": {
-        "interval": 5,
-        "format": "  {percentage}%",
         "tooltip": false
     },
 
