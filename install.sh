@@ -253,6 +253,7 @@ ok "SDDM theme 'pixaven' is the login screen"
 $SUDO mkdir -p /etc/systemd/logind.conf.d
 $SUDO tee /etc/systemd/logind.conf.d/10-pixaven-power.conf >/dev/null <<'EOF'
 # Written by the Pixelated Heaven installer.
+[Login]
 HandlePowerKey=ignore
 EOF
 ok "Power button configured to be handled by the compositor"

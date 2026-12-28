@@ -150,3 +150,8 @@ hl.bind(
     run(script("powermenu.sh")),
     { locked = true }
 )
+hl.bind(
+    "XF86Sleep",
+    run(script("powermenu.sh")),
+    { locked = true }
+)
