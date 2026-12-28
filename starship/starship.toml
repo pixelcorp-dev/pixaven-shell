@@ -5,7 +5,7 @@
 # rose #efb6d8, green #8ed69b, amber #f0cb80, red #ee8d8d.
 
 format = """
-[╭─](bold #39415a)$os$username$hostname$directory$git_branch$git_status$git_metrics$languages
+[╭─](bold #39415a)$os$username$hostname$directory$git_branch$git_status$git_metrics$python$nodejs$rust$golang$c$cmd_duration$status
 [╰─](bold #39415a)$sudo$character"""
 
 add_newline = true
@@ -89,8 +89,7 @@ vimcmd_replace_symbol = "[❮](bold #f0cb80)"
 vimcmd_visual_symbol = "[❮](bold #f0cb80)"
 disabled = false
 
-[languages]
-# shown only inside a project of that language
+# Languages show only inside a project of that language.
 [python]
 format = "[$symbol$pyenv_prefix$version]($style) "
 symbol = " "

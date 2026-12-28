@@ -39,13 +39,13 @@ tooltip label {
 
 /* --------------------------------------------------------- glass islands */
 
-#custom-launcher,
 #workspaces,
 #window,
 #clock,
 #cpu,
 #memory,
 #network,
+#bluetooth,
 #pulseaudio,
 #battery,
 #custom-power {
@@ -57,18 +57,6 @@ tooltip label {
     padding: 0 6px;
     color: @text;
     transition: background 160ms ease, border-color 160ms ease;
-}
-
-/* launcher button */
-#custom-launcher {
-    padding: 0 11px;
-    font-size: 15px;
-    color: @accent;
-}
-
-#custom-launcher:hover {
-    background: alpha(@accent, 0.28);
-    border-color: alpha(@accent, 0.6);
 }
 
 /* workspaces */
@@ -134,16 +122,19 @@ tooltip label {
 #cpu,
 #memory,
 #network,
+#bluetooth,
 #pulseaudio,
 #battery {
     padding: 0 10px;
     color: @subtext;
     font-size: 13px;
+    min-width: 22px;
 }
 
 #cpu:hover,
 #memory:hover,
 #network:hover,
+#bluetooth:hover,
 #pulseaudio:hover,
 #battery:hover {
     color: @text;
@@ -177,10 +168,11 @@ tooltip label {
     background: transparent;
     border: none;
     box-shadow: none;
-    padding: 0 3px;
-    margin: 0;
-    font-size: 14px;
-    min-height: 0;
+    padding: 0;
+    margin: 6px 2px;
+    min-width: 15px;
+    font-size: 11px;
+    border-radius: 999px;
 }
 
 #custom-win-min {
@@ -204,7 +196,8 @@ tooltip label {
 
 /* power button */
 #custom-power {
-    padding: 0 11px;
+    padding: 0;
+    min-width: 30px;
     color: @accent2;
     font-size: 15px;
 }

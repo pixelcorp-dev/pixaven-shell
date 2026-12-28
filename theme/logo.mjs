@@ -219,17 +219,18 @@ export function bannerSvg(palette, colors = DEFAULT_COLORS) {
 
 // ------------------------------------------------------------ fastfetch art
 
-/** Half-block ASCII art (2 grid rows per text row, 2 grid columns per char). */
+/** Half-block ASCII art.
+ * One terminal character is about half as wide as it is tall, and a half
+ * block (▀ ▄ █) draws 1 column x 2 rows. So one grid column per character and
+ * two grid rows per text row keeps the real aspect ratio of the logo. */
 export function fastfetchLines() {
   const g = buildGrid();
   const out = [];
   for (let y = 0; y < GRID_H; y += 2) {
     let line = "";
-    for (let x = 0; x < GRID_W; x += 2) {
-      const top = [g[y][x], g[y][x + 1]];
-      const bottom = y + 1 < GRID_H ? [g[y + 1][x], g[y + 1][x + 1]] : [".", "."];
-      const t = top.some((c) => c !== ".");
-      const b = bottom.some((c) => c !== ".");
+    for (let x = 0; x < GRID_W; x++) {
+      const t = g[y][x] !== ".";
+      const b = y + 1 < GRID_H && g[y + 1][x] !== ".";
       line += t && b ? "█" : t ? "▀" : b ? "▄" : " ";
     }
     out.push(line.replace(/\s+$/, ""));

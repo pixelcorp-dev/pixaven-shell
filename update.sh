@@ -165,6 +165,7 @@ if [ "$DRY" = 0 ] && [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ] && command -v hyp
         swaync-client -rs >/dev/null 2>&1 || true
     fi
     pkill -SIGUSR1 -x kitty 2>/dev/null || true
+    pkill -f "python3 .*pixaven/quick\\.py" 2>/dev/null || true
     ok "Hyprland, top bar, dock, notifications and kitty reloaded"
 else
     warn "No running Hyprland session found. Press Super + Shift + R after login to reload."

@@ -17,7 +17,7 @@
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { logoSvg, bannerSvg, monoLogoSvg } from "./logo.mjs";
+import { logoSvg, bannerSvg, monoLogoSvg, fastfetchLines } from "./logo.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const theme = JSON.parse(readFileSync(join(root, "theme/theme.json"), "utf8"));
@@ -221,6 +221,50 @@ template("waybar/config.jsonc.tpl", "waybar/config.jsonc");
 template("nwg-dock-hyprland/style.css.tpl", "nwg-dock-hyprland/style.css");
 template("swaync/style.css.tpl", "swaync/style.css");
 template("swaync/config.json.tpl", "swaync/config.json");
+
+// ---------------------------------------------------------------- fastfetch
+// Generated from the same pixel grid as the SVG logo, in true aspect ratio.
+out(
+  "fastfetch/config.jsonc",
+  `// ${BANNER}
+// Logo: the pixaven mark (terminal window, moon, stars, hills), drawn as
+// half-block ASCII from the same pixel grid as logos/pixaven-logo.svg
+// (see theme/logo.mjs -> fastfetchLines()). Installed to
+// ~/.config/fastfetch/config.jsonc by install.sh (stow package: fastfetch).
+${JSON.stringify(
+  {
+    $schema: "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
+    logo: {
+      type: "data",
+      source: fastfetchLines().join("\n"),
+      padding: { top: 1, left: 2, right: 6 },
+      color: { 1: `#${hex6("accent")}` },
+    },
+    display: {
+      separator: "  ",
+      color: { keys: `#${hex6("accent")}`, title: `#${hex6("text")}` },
+      key: { width: 11 },
+    },
+    modules: [
+      "title",
+      { type: "separator", string: "─" },
+      { type: "os", key: "os" },
+      { type: "kernel", key: "kernel" },
+      { type: "uptime", key: "uptime" },
+      { type: "packages", key: "pkgs" },
+      { type: "wm", key: "wm" },
+      { type: "shell", key: "shell" },
+      { type: "terminal", key: "term" },
+      { type: "cpu", key: "cpu" },
+      { type: "memory", key: "ram" },
+      "break",
+      { type: "colors", paddingLeft: 2, symbol: "circle" },
+    ],
+  },
+  null,
+  2,
+)}`,
+);
 
 // ---------------------------------------------------------------- logo + banner
 const palHex = Object.fromEntries(Object.keys(p).map((k) => [k, `#${hex6(k)}`]));

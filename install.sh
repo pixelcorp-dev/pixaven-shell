@@ -373,7 +373,7 @@ else
         fi
     done
     ok "Linked: ${PACKAGES[*]}"
-    chmod +x "$REPO"/hypr/scripts/*.sh "$REPO"/pixaven/launcher.py "$REPO"/pixaven/settings.py 2>/dev/null || true
+    chmod +x "$REPO"/hypr/scripts/*.sh "$REPO"/pixaven/launcher.py "$REPO"/pixaven/settings.py "$REPO"/pixaven/quick.py 2>/dev/null || true
     # remember where the repo lives (Settings needs it to recompile colors)
     printf '%s\n' "$REPO" >"$CFG/pixaven/repo"
     # pixaven logo as an icon (dock launcher button, app menu)
@@ -383,6 +383,11 @@ else
         cp -f "$REPO/logos/pixaven-logo.svg" "$ICON_DIR/pixaven.svg"
         command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q -t "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor" >/dev/null 2>&1 || true
         ok "pixaven icon installed ($ICON_DIR/pixaven.svg)"
+    fi
+    if [ -f "$REPO/logos/app-drawer.svg" ]; then
+        cp -f "$REPO/logos/app-drawer.svg" "$ICON_DIR/pixaven-apps.svg"
+        command -v gtk-update-icon-cache >/dev/null 2>&1 && gtk-update-icon-cache -q -t "${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor" >/dev/null 2>&1 || true
+        ok "nine-dot dock launcher icon installed ($ICON_DIR/pixaven-apps.svg)"
     fi
     # app menu entries: Settings and Launcher
     for desk in "$REPO"/applications/*.desktop; do

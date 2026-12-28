@@ -11,15 +11,9 @@
     "margin-left": {{num:bar.margin}},
     "margin-right": {{num:bar.margin}},
 
-    "modules-left": ["custom/launcher", "hyprland/workspaces", "hyprland/window"],
+    "modules-left": ["hyprland/workspaces", "hyprland/window"],
     "modules-center": ["clock"],
-    "modules-right": ["cpu", "memory", "network", "pulseaudio", "battery", "custom/win-min", "custom/win-max", "custom/win-close", "custom/power"],
-
-    "custom/launcher": {
-        "format": "",
-        "tooltip-format": "Applications · SUPER + SPACE",
-        "on-click": "~/.config/hypr/scripts/launcher.sh"
-    },
+    "modules-right": ["cpu", "memory", "network", "bluetooth", "pulseaudio", "battery", "custom/win-min", "custom/win-max", "custom/win-close", "custom/power"],
 
     "hyprland/workspaces": {
         "format": "{name}",
@@ -71,7 +65,21 @@
         "tooltip-format-wifi": "{ipaddr} · {signalStrength}%",
         "tooltip-format-ethernet": "{ipaddr}",
         "tooltip-format-disconnected": "No network",
-        "on-click": "nm-connection-editor"
+        "tooltip-format": "Click to open Wi-Fi settings",
+        "on-click": "~/.config/hypr/scripts/quick.sh network"
+    },
+
+    "bluetooth": {
+        "format": "",
+        "format-connected": "󰂱  {device_alias}",
+        "format-connected-battery": "󰂱  {device_alias}  {device_battery_percentage}%",
+        "format-disabled": "󰂲  off",
+        "format-off": "󰂲  off",
+        "format-on": "󰂯  on",
+        "format-no-controller": "󰂲  none",
+        "tooltip-format-connected": "{device_enumerate}",
+        "tooltip-format": "Click to open Bluetooth settings",
+        "on-click": "~/.config/hypr/scripts/quick.sh bluetooth"
     },
 
     "pulseaudio": {
@@ -79,7 +87,7 @@
         "format-muted": "  muted",
         "format-icons": { "default": ["", "", ""] },
         "tooltip-format": "{desc}",
-        "on-click": "pavucontrol",
+        "on-click": "~/.config/hypr/scripts/quick.sh audio",
         "on-click-right": "wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
         "scroll-step": 5
     },
@@ -92,7 +100,8 @@
             "default": ["", "", "", "", ""]
         },
         "states": { "warning": 25, "critical": 10 },
-        "tooltip-format": "{timeTo} · {power:.1f} W"
+        "tooltip-format": "{timeTo} · {power:.1f} W · click for details",
+        "on-click": "~/.config/hypr/scripts/quick.sh battery"
     },
 
     "custom/win-min": {
@@ -116,6 +125,6 @@
     "custom/power": {
         "format": "⏻",
         "tooltip-format": "Power menu · SUPER + SHIFT + E",
-        "on-click": "~/.config/hypr/scripts/powermenu.sh"
+        "on-click": "~/.config/hypr/scripts/quick.sh power"
     }
 }

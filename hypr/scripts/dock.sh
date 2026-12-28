@@ -32,12 +32,18 @@ if [ ! -f "$PIN_FILE" ]; then
     printf '%s\n' "firefox" "kitty" "thunar" >"$PIN_FILE"
 fi
 
+# Nine-dot app drawer button. install.sh installs logos/app-drawer.svg as the
+# icon `pixaven-apps`; fall back to the theme's app-grid icon.
+ICON_DIR="${XDG_DATA_HOME:-$HOME/.local/share}/icons/hicolor/scalable/apps"
+DOCK_LAUNCHER_ICON="view-app-grid-symbolic"
+[ -f "$ICON_DIR/pixaven-apps.svg" ] && DOCK_LAUNCHER_ICON="pixaven-apps"
+
 ARGS=(
     -p bottom
     -a center
     -i "$DOCK_ICON"
     -lp start
-    -ico pixaven
+    -ico "$DOCK_LAUNCHER_ICON"
     -c "$CONFIG_DIR/hypr/scripts/launcher.sh"
     -s style.css
     -mb 10
