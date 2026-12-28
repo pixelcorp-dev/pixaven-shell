@@ -251,7 +251,7 @@ ${JSON.stringify(
   {
     $schema: "https://github.com/fastfetch-cli/fastfetch/raw/dev/doc/json_schema.json",
     logo: {
-      type: "kitty",
+      type: "kitty-direct",
       source: "pixaven-logo.png",
       padding: { top: 1, left: 2, right: 2 },
     },
