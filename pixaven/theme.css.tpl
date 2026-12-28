@@ -156,6 +156,7 @@ window.quick-window {
     color: {{rgba:text:0.45}};
 }
 
+.popover,
 popover {
     background: {{#mantle}};
     background-color: {{#mantle}};
@@ -166,7 +167,9 @@ popover {
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
 }
 
+.popover > contents,
 popover > contents,
+.popover contents,
 popover contents {
     background: {{#mantle}};
     background-color: {{#mantle}};
@@ -175,6 +178,7 @@ popover contents {
     padding: 6px;
 }
 
+.popover button,
 popover button {
     background-color: transparent;
     color: {{#text}};
@@ -185,6 +189,7 @@ popover button {
     box-shadow: none;
 }
 
+.popover button:hover,
 popover button:hover {
     background-color: {{rgba:text:0.12}};
 }
