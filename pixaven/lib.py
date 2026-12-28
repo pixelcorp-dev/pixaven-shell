@@ -272,6 +272,8 @@ BIND_ACTIONS: list[tuple[str, str, str, str, str]] = [
     ("group", "Group / ungroup window", "lua", "hl.dsp.group.toggle()", "SUPER + G"),
     ("split", "Toggle split layout", "lua", 'hl.dsp.layout("togglesplit")', "SUPER + J"),
     ("workspace_prev", "Go to the previous workspace", "lua", 'hl.dsp.focus({ workspace = "previous" })', "SUPER + TAB"),
+    ("move_window_prev_workspace", "Move window to previous workspace", "lua", 'hl.dsp.window.move({ workspace = "e-1" })', "CTRL + SHIFT + SUPER + LEFT"),
+    ("move_window_next_workspace", "Move window to next workspace", "lua", 'hl.dsp.window.move({ workspace = "e+1" })', "CTRL + SHIFT + SUPER + RIGHT"),
     ("scratchpad", "Toggle the scratchpad workspace", "lua", 'hl.dsp.workspace.toggle_special("scratch")', "SUPER + grave"),
     ("dock_toggle", "Show / hide the dock", "exec", "~/.config/hypr/scripts/dock.sh toggle", "SUPER + SHIFT + D"),
     ("screenshot", "Screenshot region", "exec", "~/.config/hypr/scripts/screenshot.sh region", "SUPER + SHIFT + S"),

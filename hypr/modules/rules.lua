@@ -55,15 +55,6 @@ hl.layer_rule({
 })
 
 -- ----------------------------------------------------------- window rules
--- New windows open floating at a smaller size, not full screen.
--- Use SUPER + V to tile a window again.
-hl.window_rule({
-    name = "float-new-windows",
-    match = { class = ".*" },
-    float = true,
-    size = "1000 700",
-    center = true,
-})
 
 -- Fix dragging issues with XWayland windows (from the Hyprland example).
 hl.window_rule({

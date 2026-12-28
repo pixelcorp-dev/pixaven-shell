@@ -86,6 +86,11 @@ hl.bind(mainMod .. " + mouse_down", hl.dsp.focus({ workspace = "e+1" }))
 hl.bind(mainMod .. " + mouse_up", hl.dsp.focus({ workspace = "e-1" }))
 hl.bind(mainMod .. " + TAB", hl.dsp.focus({ workspace = "previous" }))
 
+-- Move the active window to the previous/next workspace:
+-- Ctrl + Shift + Super + Left/Right
+hl.bind("CTRL + SHIFT + " .. mainMod .. " + left", hl.dsp.window.move({ workspace = "e-1" }))
+hl.bind("CTRL + SHIFT + " .. mainMod .. " + right", hl.dsp.window.move({ workspace = "e+1" }))
+
 -- scratchpad: a special workspace that slides over the current one
 hl.bind(mainMod .. " + grave", hl.dsp.workspace.toggle_special("scratch"))
 hl.bind(mainMod .. " + SHIFT + grave", hl.dsp.window.move({ workspace = "special:scratch" }))
