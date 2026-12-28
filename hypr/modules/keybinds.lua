@@ -45,6 +45,7 @@ hl.bind(mainMod .. " + Q", hl.dsp.window.close())
 hl.bind(mainMod .. " + H", run(script("window.sh", "minimize"))) -- to the dock
 hl.bind(mainMod .. " + SHIFT + H", run(script("window.sh", "restore"))) -- back again
 hl.bind(mainMod .. " + V", hl.dsp.window.float({ action = "toggle" }))
+hl.bind("ALT + SPACE", run(script("floatsmall.sh"))) -- float + shrink the active window
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo())
 hl.bind(mainMod .. " + J", hl.dsp.layout("togglesplit")) -- dwindle only
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen({ mode = "fullscreen" }))

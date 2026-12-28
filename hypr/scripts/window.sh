@@ -26,6 +26,14 @@ run_lua() {
 
 MINIMIZE_LUA='
 local w = hl.get_active_window()
+if w == nil then
+    for _, candidate in ipairs(hl.get_windows()) do
+        if not candidate.minimized then
+            w = candidate
+            break
+        end
+    end
+end
 if w == nil then return end
 hl.dispatch(hl.dsp.window.tag({ tag = "minimized", window = w }))
 hl.dispatch(hl.dsp.window.move({ workspace = "special:minimized", follow = false, window = w }))

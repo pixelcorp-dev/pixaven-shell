@@ -48,10 +48,17 @@ ARGS=(
     -s style.css
     -mb 10
     -l overlay
-    -iw special:minimized
+    -hd 0
 )
 
-if [ "$DOCK_AUTOHIDE" = "1" ]; then
+# Decide the dock mode. If the user wants auto-hide AND there is a window on
+# the screen, use auto-hide (-d, instant hotspot). Otherwise keep the dock
+# resident (-r) so it stays visible when the desktop is empty.
+WINDOWS_PRESENT=0
+if command -v hyprctl >/dev/null 2>&1; then
+    WINDOWS_PRESENT="$(hyprctl clients -j 2>/dev/null | python3 -c 'import sys,json; d=json.load(sys.stdin); print(sum(1 for w in d if not w.get("hidden") and not str(w.get("workspace",{}).get("name","")).startswith("special:")))' 2>/dev/null || echo 0)"
+fi
+if [ "$DOCK_AUTOHIDE" = "1" ] && [ "$WINDOWS_PRESENT" != "0" ]; then
     ARGS+=(-d) # show on hover of the bottom edge, hide when the mouse leaves
 else
     ARGS+=(-r) # stay visible

@@ -266,6 +266,7 @@ BIND_ACTIONS: list[tuple[str, str, str, str, str]] = [
     ("maximize", "Maximize / restore", "lua", 'hl.dsp.window.fullscreen({ mode = "maximized", action = "toggle" })', "SUPER + M"),
     ("fullscreen", "Fullscreen", "lua", 'hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" })', "SUPER + F"),
     ("float", "Float / tile window", "lua", 'hl.dsp.window.float({ action = "toggle" })', "SUPER + V"),
+    ("float_small", "Float and shrink the window", "exec", "~/.config/hypr/scripts/floatsmall.sh", "ALT + SPACE"),
     ("center", "Center a floating window", "lua", "hl.dsp.window.center()", "SUPER + C"),
     ("pin_window", "Pin / unpin the window", "lua", 'hl.dsp.window.pin({ action = "toggle" })', "SUPER + SHIFT + P"),
     ("group", "Group / ungroup window", "lua", "hl.dsp.group.toggle()", "SUPER + G"),
